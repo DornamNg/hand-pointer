@@ -1,0 +1,76 @@
+12-17 11:58:11.757  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2056 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=4
+12-17 11:58:11.757  9493  9682 I HPPipeline: [variant-self-check] retry round=4 window_ms=2056 (no usable hand; next window)
+12-17 11:58:13.674  9493  9727 I CV10HandUvc: stats frames=442 bright=147 dark=295 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:13.761  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2003 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=5
+12-17 11:58:13.761  9493  9682 I HPPipeline: [variant-self-check] retry round=5 window_ms=2003 (no usable hand; next window)
+12-17 11:58:14.026  9493  9682 I CV10HandService: stats frames=151 tracked=0 uvc=458 bright=152 dark=306 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:15.766  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2005 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=6
+12-17 11:58:15.766  9493  9682 I HPPipeline: [variant-self-check] retry round=6 window_ms=2005 (no usable hand; next window)
+12-17 11:58:17.760  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1994 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=7
+12-17 11:58:17.760  9493  9682 I HPPipeline: [variant-self-check] retry round=7 window_ms=1994 (no usable hand; next window)
+12-17 11:58:18.674  9493  9727 I CV10HandUvc: stats frames=667 bright=222 dark=445 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:19.081  9493  9682 I CV10HandService: stats frames=227 tracked=0 uvc=685 bright=228 dark=457 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:19.753  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1992 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=8
+12-17 11:58:19.753  9493  9682 I HPPipeline: [variant-self-check] retry round=8 window_ms=1992 (no usable hand; next window)
+12-17 11:58:21.760  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2007 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=9
+12-17 11:58:21.760  9493  9682 I HPPipeline: [variant-self-check] retry round=9 window_ms=2007 (no usable hand; next window)
+12-17 11:58:23.674  9493  9727 I CV10HandUvc: stats frames=892 bright=297 dark=595 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:23.755  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1994 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=10
+12-17 11:58:23.755  9493  9682 I HPPipeline: [variant-self-check] retry round=10 window_ms=1994 (no usable hand; next window)
+12-17 11:58:24.101  9493  9682 I CV10HandService: stats frames=302 tracked=0 uvc=911 bright=303 dark=608 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:25.755  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2000 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=11
+12-17 11:58:25.755  9493  9682 I HPPipeline: [variant-self-check] retry round=11 window_ms=2000 (no usable hand; next window)
+12-17 11:58:27.759  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2003 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=12
+12-17 11:58:27.759  9493  9682 I HPPipeline: [variant-self-check] retry round=12 window_ms=2003 (no usable hand; next window)
+12-17 11:58:28.673  9493  9727 I CV10HandUvc: stats frames=1117 bright=372 dark=745 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:29.160  9493  9682 I CV10HandService: stats frames=378 tracked=0 uvc=1139 bright=379 dark=760 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:29.763  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2003 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=13
+12-17 11:58:29.763  9493  9682 I HPPipeline: [variant-self-check] retry round=13 window_ms=2003 (no usable hand; next window)
+12-17 11:58:31.760  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1997 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=14
+12-17 11:58:31.760  9493  9682 I HPPipeline: [variant-self-check] retry round=14 window_ms=1997 (no usable hand; next window)
+12-17 11:58:33.673  9493  9727 I CV10HandUvc: stats frames=1342 bright=447 dark=895 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:33.759  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1998 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=15
+12-17 11:58:33.759  9493  9682 I HPPipeline: [variant-self-check] retry round=15 window_ms=1998 (no usable hand; next window)
+12-17 11:58:34.220  9493  9682 I CV10HandService: stats frames=454 tracked=0 uvc=1366 bright=455 dark=911 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:35.773  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2014 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=16
+12-17 11:58:35.773  9493  9682 I HPPipeline: [variant-self-check] retry round=16 window_ms=2014 (no usable hand; next window)
+12-17 11:58:37.763  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1990 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=17
+12-17 11:58:37.763  9493  9682 I HPPipeline: [variant-self-check] retry round=17 window_ms=1990 (no usable hand; next window)
+12-17 11:58:38.675  9493  9727 I CV10HandUvc: stats frames=1567 bright=522 dark=1045 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:39.224  9493  9682 I CV10HandService: stats frames=529 tracked=0 uvc=1591 bright=530 dark=1061 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:39.760  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1997 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=18
+12-17 11:58:39.760  9493  9682 I HPPipeline: [variant-self-check] retry round=18 window_ms=1997 (no usable hand; next window)
+12-17 11:58:41.764  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2004 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=19
+12-17 11:58:41.764  9493  9682 I HPPipeline: [variant-self-check] retry round=19 window_ms=2004 (no usable hand; next window)
+12-17 11:58:43.675  9493  9727 I CV10HandUvc: stats frames=1792 bright=597 dark=1195 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:43.760  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=1996 L(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) R(raw=0 clahe=0 both=0 cov_raw=0.000 cov_clahe=0.000 -> undetermined) mode_L=both mode_R=both lock_ms=0 status=5 legacy_match=0 round=20
+12-17 11:58:43.760  9493  9682 I HPPipeline: [variant-self-check] retry round=20 window_ms=1996 (no usable hand; next window)
+12-17 11:58:44.233  9493  9682 I CV10HandService: stats frames=604 tracked=0 uvc=1817 bright=605 dark=1212 mismatch=2 selfCheck=5 L=0 R=0 live=0
+12-17 11:58:44.910  9493  9682 I CV10HandService: aim tracked: origin=(0.118, 0.000, -0.235) forward=(-0.616, 0.778, -0.123) pinch=0 gap=81.5mm latency=73ms
+12-17 11:58:44.913  9493 10011 I CV10HandNative: aim samples=1 pos=(0.202, 1.416, -0.199) forward=(-0.455, 0.774, -0.440) pinch=0 gap=81.5mm
+12-17 11:58:45.823  9493  9682 I HPPipeline: [variant-self-check] frames=30 window_ms=2017 L(raw=14 clahe=14 both=14 cov_raw=1.000 cov_clahe=1.000 -> lock_raw) R(raw=15 clahe=14 both=14 cov_raw=1.000 cov_clahe=0.933 -> lock_clahe) mode_L=raw mode_R=clahe lock_ms=44 status=2 legacy_match=1 round=21
+12-17 11:58:46.914  9493 10011 I CV10HandNative: aim samples=30 pos=(0.165, 1.420, -0.396) forward=(-0.407, 0.881, -0.242) pinch=0 gap=106.1mm
+12-17 11:58:46.956  9493  9682 I CV10HandService: aim tracked: origin=(0.014, 0.073, -0.405) forward=(-0.408, 0.893, 0.187) pinch=0 gap=106.3mm latency=51ms
+12-17 11:58:48.674  9493  9727 I CV10HandUvc: stats frames=2017 bright=672 dark=1345 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:48.914  9493 10011 I CV10HandNative: aim samples=60 pos=(0.176, 1.422, -0.398) forward=(-0.366, 0.881, -0.299) pinch=0 gap=109.9mm
+12-17 11:58:48.958  9493  9682 I CV10HandService: aim tracked: origin=(0.017, 0.076, -0.405) forward=(-0.421, 0.902, 0.099) pinch=0 gap=110.1mm latency=50ms
+12-17 11:58:49.293  9493  9682 I CV10HandService: stats frames=680 tracked=66 uvc=2045 bright=681 dark=1364 mismatch=2 selfCheck=2 L=2 R=1 live=1
+12-17 11:58:50.915  9493 10011 I CV10HandNative: aim samples=90 pos=(0.184, 1.421, -0.422) forward=(-0.512, 0.691, -0.510) pinch=1 gap=13.5mm
+12-17 11:58:50.960  9493  9682 I CV10HandService: aim tracked: origin=(0.022, 0.079, -0.431) forward=(-0.655, 0.755, -0.028) pinch=1 gap=15.3mm latency=50ms
+12-17 11:58:52.919  9493 10011 I CV10HandNative: aim samples=120 pos=(0.135, 1.422, -0.394) forward=(-0.449, 0.872, -0.198) pinch=0 gap=113.8mm
+12-17 11:58:53.024  9493  9682 I CV10HandService: aim tracked: origin=(0.008, 0.012, -0.402) forward=(-0.535, 0.840, 0.086) pinch=0 gap=111.2mm latency=46ms
+12-17 11:58:53.676  9493  9727 I CV10HandUvc: stats frames=2242 bright=747 dark=1495 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:54.356  9493  9682 I CV10HandService: stats frames=756 tracked=142 uvc=2272 bright=757 dark=1515 mismatch=2 selfCheck=2 L=2 R=1 live=1
+12-17 11:58:54.923  9493 10011 I CV10HandNative: aim samples=150 pos=(0.124, 1.443, -0.356) forward=(-0.189, 0.926, -0.328) pinch=0 gap=99.1mm
+12-17 11:58:55.030  9493  9682 I CV10HandService: aim tracked: origin=(0.017, 0.040, -0.356) forward=(-0.025, 0.983, -0.182) pinch=0 gap=108.4mm latency=50ms
+12-17 11:58:56.923  9493 10011 I CV10HandNative: aim samples=179 pos=(0.141, 1.440, -0.373) forward=(-0.331, 0.924, -0.189) pinch=0 gap=111.9mm
+12-17 11:58:57.103  9493  9682 I CV10HandService: aim tracked: origin=(0.021, 0.045, -0.376) forward=(-0.334, 0.937, 0.100) pinch=0 gap=115.3mm latency=55ms
+12-17 11:58:58.677  9493  9727 I CV10HandUvc: stats frames=2467 bright=822 dark=1645 mismatch=2 badHdr=3 err=0 overflow=0
+12-17 11:58:58.925  9493 10011 I CV10HandNative: aim samples=205 pos=(0.121, 1.447, -0.361) forward=(-0.471, 0.850, -0.238) pinch=0 gap=104.4mm
+12-17 11:58:59.166  9493  9682 I CV10HandService: aim tracked: origin=(-0.015, 0.046, -0.355) forward=(-0.647, 0.758, 0.080) pinch=0 gap=103.0mm latency=52ms
+12-17 11:58:59.362  9493  9682 I CV10HandService: stats frames=831 tracked=212 uvc=2498 bright=832 dark=1666 mismatch=2 selfCheck=2 L=2 R=1 live=1
+12-17 11:59:00.928  9493 10011 I CV10HandNative: aim samples=235 pos=(0.092, 1.505, -0.317) forward=(-0.409, 0.906, 0.112) pinch=0 gap=99.3mm
+12-17 11:59:01.223  9493  9682 I CV10HandService: aim tracked: origin=(-0.002, 0.057, -0.342) forward=(-0.553, 0.833, 0.003) pinch=0 gap=95.6mm latency=43ms
+12-17 11:59:02.930  9493 10011 I CV10HandNative: aim samples=254 pos=(0.106, 1.445, -0.358) forward=(-0.541, 0.748, -0.385) pinch=0 gap=89.0mm
+12-17 11:59:03.288  9493  9682 I CV10HandService: aim tracked: origin=(-0.003, 0.048, -0.377) forward=(-0.460, 0.877, -0.140) pinch=0 gap=85.9mm latency=41ms
+12-17 11:59:03.676  9493  9727 I CV10HandUvc: stats frames=2692 bright=897 dark=1795 mismatch=2 badHdr=3 err=0 overflow=0

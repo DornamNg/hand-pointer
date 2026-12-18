@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手势光标</string>
+    <string name="accessibility_desc">用于把手势捏合转换为点击与拖动，无需 root。仅在用户主动开启并启动手势光标时生效。</string>
+</resources>

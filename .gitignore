@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Local captures / probe virtualenv / build outputs
+captures/
+.probe-py/
+build/
+build-*/
+android/handpointer-app/build/
+*.apk
+*.apk.idsig
+*.o
+*.a
+__pycache__/
+*.pyc
+
+# Third-party trees that are not redistributed in this repo:
+# - cv10-kit-sdk: Huawei VR Glass vendor binaries (not ours to publish)
+# - mediapipe-src: upstream MediaPipe clone + custom Bazel backend build
+# - eigen: header-only library available from upstream
+third_party/cv10-kit-sdk/
+third_party/mediapipe-src/
+third_party/eigen/
+
+# Prebuilt shared libraries (fetched/staged locally; see docs/roadmap.md)
+android/handpointer-app/libs/arm64-v8a/*.so
+
+# Unity generated
+unity-project/Library/
+unity-project/Temp/
+unity-project/Logs/
+unity-project/UserSettings/
+unity-project/obj/

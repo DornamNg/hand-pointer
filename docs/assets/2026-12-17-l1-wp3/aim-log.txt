@@ -1,0 +1,57 @@
+# WP3 gaze+pinch 实机日志摘录 (2026-12-17 15:13-15:20, device 192.168.3.4:5555)
+## 设备创建 / 绑定
+12-17 15:14:06.306 15333 16110 I CV10HandNative: bare-hand CF20 device created (inputs=30)
+12-17 15:14:06.307 15333 16110 I monado.p_create_system: 		 0: 'Huawei VR Glass CV10 (USB IMU)' (id=3)
+12-17 15:14:06.307 15333 16110 I monado.p_create_system: 		 2: 'Huawei CV10 bare-hand CF20 controller' (id=7)
+12-17 15:14:06.307 15333 16110 I monado.p_create_system: 		head: Huawei VR Glass CV10 (USB IMU) (Huawei-CV10-USB), view count: 2
+12-17 15:14:06.307 15333 16110 I monado.p_create_system: 		right: Huawei CV10 bare-hand CF20 controller (Huawei-CV10-Bare-Hand)
+12-17 15:16:29.905 15333 20054 I CV10HandNative: bare-hand CF20 device created (inputs=30)
+12-17 15:16:29.905 15333 20054 I monado.p_create_system: 		 0: 'Huawei VR Glass CV10 (USB IMU)' (id=13)
+12-17 15:16:29.905 15333 20054 I monado.p_create_system: 		 2: 'Huawei CV10 bare-hand CF20 controller' (id=17)
+12-17 15:16:29.905 15333 20054 I monado.p_create_system: 		head: Huawei VR Glass CV10 (USB IMU) (Huawei-CV10-USB), view count: 2
+12-17 15:16:29.905 15333 20054 I monado.p_create_system: 		right: Huawei CV10 bare-hand CF20 controller (Huawei-CV10-Bare-Hand)
+## 服务与推理统计
+12-17 15:17:54.092 15333 19765 I CV10HandService: hand tracked: wrist=(0.057, -0.123, -0.323) pinch=1 gap=4.2mm latency=153ms
+12-17 15:17:56.095 15333 19765 I CV10HandService: hand tracked: wrist=(0.088, -0.060, -0.318) pinch=1 gap=50.2mm latency=89ms
+12-17 15:18:04.307 15333 19765 I CV10HandService: hand tracked: wrist=(0.081, -0.051, -0.323) pinch=1 gap=12.9mm latency=99ms
+12-17 15:18:14.479 15333 19765 I CV10HandService: hand tracked: wrist=(0.095, -0.037, -0.299) pinch=1 gap=9.5mm latency=140ms
+12-17 15:18:16.548 15333 19765 I CV10HandService: hand tracked: wrist=(0.081, -0.046, -0.309) pinch=1 gap=7.3mm latency=143ms
+12-17 15:18:22.809 15333 19765 I CV10HandService: hand tracked: wrist=(0.038, -0.199, -0.288) pinch=1 gap=51.3mm latency=136ms
+12-17 15:19:44.699 15333 19765 I CV10HandService: hand tracked: wrist=(0.078, -0.055, -0.269) pinch=1 gap=7.0mm latency=94ms
+12-17 15:13:55.567 15333 15740 I CV10HandService: stats frames=1 tracked=0 uvc=6 bright=2 dark=4 mismatch=0 selfCheck=1 L=0 R=0 live=0
+12-17 15:14:00.614 15333 15740 I CV10HandService: stats frames=77 tracked=0 uvc=233 bright=77 dark=156 mismatch=0 selfCheck=5 L=0 R=0 live=0
+12-17 15:14:05.675 15333 15740 I CV10HandService: stats frames=153 tracked=0 uvc=461 bright=153 dark=308 mismatch=0 selfCheck=5 L=0 R=0 live=0
+12-17 15:14:10.683 15333 15740 I CV10HandService: stats frames=228 tracked=0 uvc=686 bright=228 dark=458 mismatch=0 selfCheck=5 L=0 R=0 live=0
+12-17 15:20:34.692 15333 19765 I CV10HandService: stats frames=3422 tracked=2002 uvc=11539 bright=3847 dark=7692 mismatch=25 selfCheck=3 L=0 R=1 live=0
+12-17 15:20:39.713 15333 19765 I CV10HandService: stats frames=3497 tracked=2002 uvc=11763 bright=3921 dark=7842 mismatch=27 selfCheck=3 L=0 R=1 live=0
+12-17 15:20:44.715 15333 19765 I CV10HandService: stats frames=3572 tracked=2002 uvc=11988 bright=3996 dark=7992 mismatch=27 selfCheck=3 L=0 R=1 live=0
+12-17 15:20:49.783 15333 19765 I CV10HandService: stats frames=3648 tracked=2002 uvc=12217 bright=4072 dark=8145 mismatch=27 selfCheck=3 L=0 R=1 live=0
+## 原生层手部样本 (含 pinch 翻转)
+12-17 15:16:49.625 15333 20065 I CV10HandNative: hand samples=1 wrist=(0.119, 1.351, -0.234) hand_forward=(-0.593, 0.638, -0.491) pinch=0 gap=77.1mm
+12-17 15:16:51.626 15333 20065 I CV10HandNative: hand samples=31 wrist=(0.091, 1.366, -0.253) hand_forward=(-0.595, 0.666, -0.449) pinch=0 gap=78.8mm
+12-17 15:16:53.628 15333 20065 I CV10HandNative: hand samples=61 wrist=(0.140, 1.371, -0.262) hand_forward=(-0.408, 0.623, -0.667) pinch=0 gap=90.2mm
+12-17 15:16:55.631 15333 20065 I CV10HandNative: hand samples=91 wrist=(0.071, 1.351, -0.256) hand_forward=(-0.371, 0.623, -0.689) pinch=0 gap=88.6mm
+12-17 15:16:57.643 15333 20065 I CV10HandNative: hand samples=121 wrist=(0.091, 1.363, -0.266) hand_forward=(-0.323, 0.724, -0.609) pinch=0 gap=88.4mm
+12-17 15:16:59.645 15333 20065 I CV10HandNative: hand samples=151 wrist=(0.084, 1.366, -0.262) hand_forward=(-0.467, 0.700, -0.540) pinch=0 gap=31.4mm
+12-17 15:17:01.646 15333 20065 I CV10HandNative: hand samples=181 wrist=(0.095, 1.377, -0.254) hand_forward=(-0.329, 0.848, -0.415) pinch=0 gap=96.9mm
+12-17 15:17:03.650 15333 20065 I CV10HandNative: hand samples=206 wrist=(0.076, 1.356, -0.254) hand_forward=(-0.343, 0.832, -0.437) pinch=0 gap=100.2mm
+12-17 15:17:05.655 15333 20065 I CV10HandNative: hand samples=236 wrist=(0.074, 1.366, -0.251) hand_forward=(-0.310, 0.840, -0.445) pinch=0 gap=87.4mm
+12-17 15:17:07.659 15333 20065 I CV10HandNative: hand samples=266 wrist=(0.059, 1.365, -0.325) hand_forward=(-0.493, 0.751, -0.440) pinch=0 gap=35.5mm
+12-17 15:17:09.661 15333 20065 I CV10HandNative: hand samples=295 wrist=(0.066, 1.366, -0.322) hand_forward=(-0.395, 0.800, -0.452) pinch=0 gap=69.2mm
+12-17 15:17:11.663 15333 20065 I CV10HandNative: hand samples=325 wrist=(0.066, 1.372, -0.321) hand_forward=(-0.401, 0.854, -0.331) pinch=0 gap=92.6mm
+12-17 15:17:13.663 15333 20065 I CV10HandNative: hand samples=355 wrist=(0.042, 1.394, -0.302) hand_forward=(-0.245, 0.825, -0.509) pinch=0 gap=94.0mm
+12-17 15:17:15.671 15333 20065 I CV10HandNative: hand samples=379 wrist=(0.033, 1.385, -0.306) hand_forward=(-0.126, 0.845, -0.519) pinch=1 gap=53.9mm
+12-17 15:17:17.675 15333 20065 I CV10HandNative: hand samples=400 wrist=(0.201, 1.311, -0.205) hand_forward=(-0.480, 0.498, -0.723) pinch=0 gap=74.2mm
+12-17 15:17:24.202 15333 20065 I CV10HandNative: hand samples=415 wrist=(0.192, 1.391, -0.359) hand_forward=(-0.610, 0.771, -0.181) pinch=0 gap=75.8mm
+12-17 15:17:26.206 15333 20065 I CV10HandNative: hand samples=438 wrist=(0.148, 1.364, -0.344) hand_forward=(-0.185, 0.812, -0.554) pinch=0 gap=95.2mm
+12-17 15:17:28.207 15333 20065 I CV10HandNative: hand samples=464 wrist=(0.164, 1.365, -0.338) hand_forward=(-0.077, 0.790, -0.608) pinch=0 gap=79.6mm
+12-17 15:17:30.212 15333 20065 I CV10HandNative: hand samples=490 wrist=(0.164, 1.373, -0.321) hand_forward=(-0.216, 0.703, -0.678) pinch=0 gap=80.4mm
+12-17 15:17:32.212 15333 20065 I CV10HandNative: hand samples=515 wrist=(0.178, 1.364, -0.331) hand_forward=(0.213, 0.833, -0.510) pinch=0 gap=75.9mm
+## 启动器选择触发应用 (Wolvic)
+12-17 15:16:29.500 16010 16010 I wm_on_resume_called: [15368718,org.freedesktop.monado.openxr_runtime.Cv10SpatialLauncherActivity,RESUME_ACTIVITY,1]
+12-17 15:17:14.877  3179  3360 I am_proc_start: [0,21541,10458,com.igalia.wolvic,next-top-activity,{com.igalia.wolvic/com.igalia.wolvic.VRBrowserActivity},NULL]
+12-17 15:17:18.097 21541 21541 I wm_on_resume_called: [7830901,com.igalia.wolvic.VRBrowserActivity,RESUME_ACTIVITY,6]
+## 启动器选择触发应用 (Wolvic)
+12-17 15:16:29.500 16010 16010 I wm_on_resume_called: [15368718,org.freedesktop.monado.openxr_runtime.Cv10SpatialLauncherActivity,RESUME_ACTIVITY,1]
+12-17 15:17:14.877  3179  3360 I am_proc_start: [0,21541,10458,com.igalia.wolvic,next-top-activity,{com.igalia.wolvic/com.igalia.wolvic.VRBrowserActivity},NULL]
+12-17 15:17:18.097 21541 21541 I wm_on_resume_called: [7830901,com.igalia.wolvic.VRBrowserActivity,RESUME_ACTIVITY,6]
