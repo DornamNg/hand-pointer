@@ -183,3 +183,16 @@
   r2 0.39–0.46、r3 0.50–0.56 的帧被 0.56 的 3D 门放进来；D 组可选、MediaPipe 原本已误触 4 次）。
 - 结论：双比值门阈值是按 Mercury 分布标定的，直接用于 MediaPipe 会增加重叠/遮挡误触；
   MediaPipe 生产路径（JNI app）要么保持单 3D 比值门，要么用真机回放重新标定其双比值阈值，后再切换。
+
+### D.2 真机验证（2026-12-23 20:25，手机 192.168.1.103）
+
+- 手机用 192.168.1.103 连上后已推送新 `hand-pointer-probe`（md5 `2b7c3b7d…`），MediaPipe 后端 `hvr_mediapipe_hand_backend.so`
+  以 gzip 压缩传回并解压校验（md5 `13e1ab74…`，与本地一致）。
+- 但这条链路带宽只有 ~13–35 KB/s（2 MB adb push 耗时 61 s；7.2 MB gz 耗时 543 s），L3 的 `.hvrds` 每段 369 MB
+  （gzip 后仍 ~130 MB）不可传输：12 段真机回放**没法在这条链路下做**，需要 USB 或同局域网重连。
+- 先用手机上现成的 `hand7.hvrds` / `hand8.hvrds` 做了新旧二进制真机 A/B（同一后端、同一命令）：
+  - hand7：旧/新 `processed=190 accepted=189 both_rate=0.9947 ray_gap_median_mm=2.826 presses=3 releases=2` 完全一致；
+    逐帧比对 x/y 完全相同、z 不同（确认 z 轴滤波在设备端生效），按下帧 137/175/199 → 135/177/199。
+  - hand8：旧/新 `both_rate=0.6486 ray_gap=2.901 presses=2 releases=1` 完全一致（反向对照，无重叠手场景）。
+- 结论：新二进制在设备端可运行，无重叠手场景下 MediaPipe 输出指标/点击次数不变；L3 套件（尤其 12 双手重叠）的
+  真机确认仍需等快链路。
