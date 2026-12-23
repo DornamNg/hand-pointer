@@ -132,6 +132,10 @@
 | 5 | pinch 不新增误触（组 A 3 次/段） | **部分** | 误触 0 新增（09/11/12 全 0）；**组 A 捏合 9/12（02 漏 2、03 漏 1）** |
 
 **结论：Gate 1 有条件通过。** 检出、手性、edge-on 收益、掌心重复性均达标；进入微调阶段要解决：
+
+> **进展（2026-12-23 晚）**：微调清单第 1 项的后处理部分已落地——`hand-pointer` 默认启用双比值捏合门
+> （像面 0.465/0.565 且 3D 0.56/0.66，按 wrist→index-MCP 掌长换算）与 `OneEuroFilterConfig::depth_min_cutoff_hz=0.15`；
+> Mercury 回放 01–04 3/3/3/3、10 2/2、09/11/12 零误触。详见 `docs/l3-gate1-tune.md` §D。
 1. **3D 捏合间距/尺度校准**（DetNet/KeyNet 微调或加后处理：远距离/手背/浅捏合的拇指-食指 3D 间距偏松 15–35 mm，palm_len 偏大 9–28%，且随深度膨胀）——直接影响 02/03 的捏合召回与 ratio 门限；
 2. **15 Hz 平滑系数**（`enable_framerate_based_smoothing` 现为 0.25×；02 远距离 aim 抖动 0.43° 需压到 ~0.15–0.2°）；
 3. 手性覆盖（3D 几何手性覆盖 DetNet 类别）与 `num_frames_before_display=10` 下调评估（Gate 0 遗留）。
