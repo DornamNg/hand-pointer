@@ -82,6 +82,20 @@ enum SelfCheckCode : int {
     kSelfUndetermined = 5,
 };
 
+/// MediaPipe keeps the pre-2026-12-23 single 3D ratio pinch gate.
+///
+/// PinchStateMachine's default dual-ratio gate (image-plane ratio AND 3D ratio)
+/// was tuned on Mercury's depth noise. On the MediaPipe path an offline replay
+/// of the L3 suite raised overlapping-hands false presses on clip 12 from 4 to
+/// 9: the relaxed 3D bound lets overlapped fingers through. MediaPipe needs its
+/// own thresholds re-tuned on device before switching; Mercury uses the dual
+/// gate. See hand-pointer docs/l3-gate1-tune.md D.1.
+hand_pointer::PinchConfig mediapipe_pinch_config() {
+    hand_pointer::PinchConfig config;
+    config.use_dual_ratio_gate = false;
+    return config;
+}
+
 struct Pipeline {
     std::unique_ptr<hand_pointer::StereoHandBackend> backend;
     hand_pointer::MediaPipeSingleViewDetector* left_stats = nullptr;
@@ -91,7 +105,7 @@ struct Pipeline {
     hand_pointer::OneEuroFilter3 index_filter;
     hand_pointer::OneEuroFilter3 thumb_filter;
     hand_pointer::OneEuroFilter3 palm_filter;
-    hand_pointer::PinchStateMachine pinch;
+    hand_pointer::PinchStateMachine pinch{mediapipe_pinch_config()};
     hand_pointer::GestureStabilizer gesture_stabilizer;
 
     bool self_check_active = true;

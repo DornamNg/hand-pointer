@@ -196,3 +196,33 @@
   - hand8：旧/新 `both_rate=0.6486 ray_gap=2.901 presses=2 releases=1` 完全一致（反向对照，无重叠手场景）。
 - 结论：新二进制在设备端可运行，无重叠手场景下 MediaPipe 输出指标/点击次数不变；L3 套件（尤其 12 双手重叠）的
   真机确认仍需等快链路。
+
+### D.3 落地后续：MediaPipe JNI 保持单门 + Monado_CV10 移植（2026-12-23 晚）
+
+**1) MediaPipe 生产路径加保护（`hand-pointer`）**
+- `android/handpointer-app/native/handpointer_jni.cpp`：JNI 的 `Pipeline::pinch` 显式用
+  `use_dual_ratio_gate = false`（MediaPipe 保持 2026-12-23 前的单 3D 比值门 0.48/0.58）。
+  原因见 D.1：双比值阈值按 Mercury 深度噪声标定，直接用在 MediaPipe 上会把 12 双手重叠误触从 4 次放大到 9 次。
+- 重新编译 `libhandpointer_jni.so`（md5 `b17e68e8…`，含 z 轴滤波默认 0.15 Hz），并同步到
+  `Monado_CV10/src/xrt/targets/openxr_android/src/main/jniLibs/arm64-v8a/libhandpointer_jni.so`。
+  `ctest` 19/19 通过。
+
+**2) Monado_CV10 移植（Mercury 路径）**
+- **z 轴后置滤波**：`src/xrt/tracking/hand/mercury/hg_depth_filter.hpp`（`DepthOneEuroFilter`，与
+  `hand_pointer::OneEuroFilter3` 的 z 轴逐位一致，对比测试 maxdiff = 0）；`hg_sync.cpp` 在
+  `u_hand_joints_apply_joint_width` 之后对 26 个关节的 `position.z` 逐个滤波（x/y 不动），手丢失时 reset。
+  新增 env：`MERCURY_DEPTH_SMOOTHING`（默认 1）、`MERCURY_DEPTH_MIN_CUTOFF`（默认 0.15 Hz，u_var 可调）。
+- **双比值捏合门**：`src/xrt/tracking/hand/mercury/hg_pinch.hpp`（`PinchGate`，因果 median3、latch/armed、
+  release 确认 2 帧、不应期 6 帧、缺失帧 coasting + 450 ms 强制释放、手指未伸直/掌长不可用回退 45/55 mm；
+  掌长取 `wrist → middle proximal`，门限 0.48/0.58 按、0.58/0.68 放）。接入 `ht_ctrl_emu.cpp`
+  `cemu_device_update_inputs`（每个新 hand 时间戳喂一次，替换 2 cm/4 cm 绝对阈值 `decide()`；
+  `CEMU_LEGACY_PINCH=1` 可回退旧逻辑做 A/B）；`drv_cemu` 链接 `tracking-includes`。
+- **A/B 旋钮**（默认保持现值，待真机）：`MERCURY_FRAMERATE_SMOOTHING`（默认 0，置 1 即启用 15 Hz 系数
+  归一 0.25×）与 `MERCURY_NUM_FRAMES_BEFORE_DISPLAY`（默认 10；A/B 可设 4–6）。
+- **验证**：`hg_pinch.hpp` 回放 `gate1/*.jsonl` 12 段（`~/hvrg/mercury-probe/hg_pinch_dump.py` +
+  `hg_pinch_test.cpp`）：01–04 = 3/3/3/3，10 = 2/2，09/11/12 = 0，05–08 = 0（组 B 模型层限制）。
+  编译：Android arm64 `drv_cemu`（含 `hg_pinch.hpp`/`ht_ctrl_emu.cpp`）通过；宿主侧 `t_ht_mercury`
+  （含 `hg_depth_filter.hpp`/`hg_sync.cpp`，macOS 下仅临时把 `u_var_add_u64(size_t*)` 换成 i64 绕过
+  macOS 的 `size_t != uint64_t` 类型差）通过。
+- **待办**：真机 A/B（Mercury 端到端画面/延迟、`MERCURY_FRAMERATE_SMOOTHING=1`、
+  `MERCURY_NUM_FRAMES_BEFORE_DISPLAY=5`、`CEMU_LEGACY_PINCH=1`）；整包 Monado APK 重编与上机。
