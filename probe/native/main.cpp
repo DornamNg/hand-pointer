@@ -31,6 +31,7 @@
 #include "hand_pointer/pointer_mapper.h"
 #include "hand_pointer/stereo_unpacker.h"
 #include "v4l2_source.h"
+#include "preview_stream.h"
 #include "udp_sink.h"
 
 #ifdef HAND_POINTER_WITH_MEDIAPIPE
@@ -44,7 +45,7 @@ void usage() {
     std::cerr
         << "usage:\n"
         << "  hand-pointer-probe capture <frame-count> <output.hvrds> "
-           "[device]\n"
+           "[device] [--preview-port=<port>]\n"
         << "  hand-pointer-probe inspect <input.hvrds>\n"
         << "  hand-pointer-probe calibration <calibration.bin>\n";
 #ifdef HAND_POINTER_WITH_MEDIAPIPE
@@ -290,13 +291,33 @@ private:
 
 bool capture(int frame_count,
              const std::string& output_path,
-             const char* device) {
+             const char* device,
+             int preview_port = 0) {
     hand_pointer::V4L2Source source;
     std::string error;
     if (!source.open(device, &error)) {
         std::cerr << "open failed: " << error << '\n';
         return false;
     }
+
+    // Optional live preview while the full-rate recording runs: the camera is
+    // exclusive, so without this the host can only frame the hand before the
+    // capture or look at the result afterwards. The stream is best-effort and
+    // non-blocking (see preview_stream.h); a preview problem never stops the
+    // capture.
+    hand_pointer::PreviewStream preview;
+    if (preview_port > 0) {
+        std::string preview_error;
+        if (!preview.listen(preview_port, &preview_error)) {
+            std::cerr << "preview listen on 127.0.0.1:" << preview_port
+                      << " failed: " << preview_error
+                      << " (capture continues without live preview)\n";
+        } else {
+            std::cerr << "preview stream listening on 127.0.0.1:"
+                      << preview_port << '\n';
+        }
+    }
+    std::uint64_t preview_frames = 0;
 
     std::ofstream output(output_path, std::ios::binary | std::ios::trunc);
     if (!output) {
@@ -403,6 +424,12 @@ bool capture(int frame_count,
 
         if (hand_pointer::is_bright_exposure(captured.exposure_us)) {
             ++bright_frames;
+            if (preview.active()) {
+                preview.publish(captured.payload.data(),
+                                captured.payload.size(),
+                                captured.exposure_us, captured.frame_number);
+                ++preview_frames;
+            }
         }
         if (captured.exposure_us == 0) {
             ++zero_exposure_frames;
@@ -442,6 +469,8 @@ bool capture(int frame_count,
               << " bright_frames=" << bright_frames
               << " bright_ratio=" << bright_ratio
               << " zero_exposure_frames=" << zero_exposure_frames
+              << " preview_frames=" << preview_frames
+              << " preview_dropped=" << preview.dropped()
               << " output=" << output_path << '\n';
     return true;
 }
@@ -843,6 +872,9 @@ struct SmokeOptions {
     /// "host:port" to broadcast one text datagram per processed frame. Empty
     /// keeps the probe a pure transcript reader.
     std::string udp_target;
+    /// When > 0, `capture` also serves the downscaled live preview on this
+    /// loopback TCP port (reached from the host through `adb forward`).
+    int preview_port = 0;
 };
 
 bool backend_smoke(const std::string& model_path,
@@ -1863,6 +1895,12 @@ int main(int argc, char** argv) {
             // Already the default; spelled out so a transcript says which
             // variant path produced it.
             options.variant_strategy = VariantStrategy::kSelfCheck;
+        } else if (tail.rfind("--preview-port=", 0) == 0) {
+            options.preview_port = std::atoi(tail.c_str() + 15);
+            if (options.preview_port <= 0 || options.preview_port > 65535) {
+                usage();
+                return 2;
+            }
         } else if (tail == "--swap-eyes") {
             // P1-9 acceptance #2 test aid: swap the two image planes so the
             // self-check has to lock the opposite assignment.
@@ -1977,7 +2015,9 @@ int main(int argc, char** argv) {
             return 2;
         }
         const char* device = argc == 5 ? argv[4] : "/dev/video2";
-        return capture(frame_count, argv[3], device) ? 0 : 1;
+        return capture(frame_count, argv[3], device, options.preview_port)
+                   ? 0
+                   : 1;
     }
     if (command == "inspect" && argc == 3) {
         return inspect(argv[2]) ? 0 : 1;

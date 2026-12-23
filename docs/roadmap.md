@@ -11,9 +11,12 @@
 | 阶段     | 一句话                                                                                                                                                                                                                                                                                               | 运行位置 | 状态                                                    |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------- |
 | **L0** | Mac 上的 Python 参考管线，出光标 + 捏合                                                                                                                                                                                                                                                                       | Mac  | ✅ 已固化                                                 |
-| **L1** | 裸手 = CF20 精简版（3DoF）：monado CV10 与 CV10 Projector 中握持/瞄准姿态、指向射线、确认/选择（捏合）、返回、Home（2026-12-16 14:03 范围收窄；音量/回正/触控板/菜单/6DoF 套装不在范围）。**2026-12-16 16:51 决定：CV10 Projector 原生射线（fork CV10-projector 接入裸手虚拟 CF20）先搁置，待 L2 甚至 L3 完成后再回头考虑；L1 期间 Projector 侧沿用独立 APK 的 2D overlay（指针/捏合/拖动/返回/Home 已验证）** | 眼镜   | ⬜ 未开始（评估见 `docs/report-bare-hand-cf20-2026-12-16.md`） |
-| **L2** | 用 monado CV10 时，手势在 VR 空间里**双手**控制和交互                                                                                                                                                                                                                                                             | 眼镜   | ⬜ 未开始                                                 |
-| **L3** | 换成更适合双目黑白摄像头的 monado Mercury 算法                                                                                                                                                                                                                                                                   | 眼镜   | ⬜ 未开始                                                 |
+| **L1** | 裸手 = CF20 精简版（3DoF）：monado CV10 与 CV10 Projector 中握持/瞄准姿态、指向射线、确认/选择（捏合）、返回、Home（2026-12-16 14:03 范围收窄；音量/回正/触控板/菜单/6DoF 套装不在范围）。**2026-12-16 16:51 决定：CV10 Projector 原生射线（fork CV10-projector 接入裸手虚拟 CF20）先搁置，待 L2 甚至 L3 完成后再回头考虑；L1 期间 Projector 侧沿用独立 APK 的 2D overlay（指针/捏合/拖动/返回/Home 已验证）** | 眼镜   | ✅ 主线完成（WP1–WP5，2026-12-18：Monado_CV10 虚拟 CF20 + 手势映射，PR #3 / Release v0.1.4-rc.14-hand-wp5；WP6 打磨与左手/输入源切换留后续） |
+| **L2** | 用 monado CV10 时，手势在 VR 空间里**双手**控制和交互                                                                                                                                                                                                                                                             | 眼镜   | ⏸ 跳过（2026-12-18 决定）：直接进 L3；仅保留左手入画测试/双手素材，并入 L3 套件（10/12 段） |
+| **L3** | 换成更适合双目黑白摄像头的 monado Mercury 算法                                                                                                                                                                                                                                                                   | 眼镜   | 🟡 进行中：12 段采集套件已收齐（2026-12-23，`MANIFEST.md`）；Gate 1 有条件通过（`docs/l3-gate1-results.md`）；下一步微调（捏合 3D 尺度、15 Hz 平滑）→ Gate 2 端侧 |
+| **L3.5** | L3 之后的**交互模型演进**（非新交付阶段）：Mercury 26-DoF 骨架 → 指节级捏合/抓握模拟、掌面菜单/手腕按钮、双手缩放；输出双轨（虚拟 CF20 兼容层 + `XR_EXT_hand_tracking` 原生手追） | 眼镜 | ⬜ 未开始（L3 后，2026-12-21 讨论定稿） |
+
+> **L3.5**（2026-12-21 新增）不是新的交付阶段，是 L3 之后的交互模型演进线，详见 L3.5 节；L3 阶段交互模型与输出契约不动。
 
 **关键约束**：L1/L2/L3 全部运行在**眼镜（Android/arm64）**&#x4E0A;，不是 Mac。所以从 L1 开始，**NDK 交叉编译是硬前提**。
 
@@ -84,76 +87,91 @@
 
 ---
 
-## L2：VR 空间双手交互
+## L2：VR 空间双手交互（⏸ 2026-12-18 决定跳过，直接进 L3）
 
-**目标**：在 monado CV10 里用**双手**在 VR 空间里控制和交互。
+> **决定（2026-12-18，用户确认）**：**不做 L2 作为独立阶段，直接进入 L3**。L2 的双手 VR 交互降级为产品 backlog，待 L3（或换 tracker）落地后再评估，避免在 15 Hz + MediaPipe 推理 42–52 ms 的现有后端上做返工。
+>
+> **理由**：① 15 Hz 亮帧 + 推理已占帧预算 60–75%，双手要 per-hand 推理/配对，现有后端吃不下；② L1 的 gaze+pinch + 7 手势自定义映射已覆盖单手核心交互；③ 双手交互的体验上限受跟踪后端（edge-on / 左手 / 3D 抖动）限制，先换后端收益更大。
+>
+> **保留并并入 L3 的事项**：① 左手入画/左右手判定鲁棒性 → 套件第 10 段 + Gate 0 左右手/眼序修复；② 双手素材 → 套件第 12 段（可选，不参与 L3 判定）；③ `side_conflicts` 修复、per-hand `both_rate` → 延后到恢复 L2 时；④ 第二层手部 landmark 绝对准确度 → 延后（L3 微调时一并量）。
+
+**目标（恢复 L2 时）**：在 monado CV10 里用**双手**在 VR 空间里控制和交互。
 
 | 项        | 内容                                                    |
 | -------- | ----------------------------------------------------- |
 | 与 L1 的差别 | 单手 → 双手；射线上加手势语义（抓取、缩放、旋转）                            |
-| 前置依赖     | L1 完成（复用同一插件与 Monado 虚拟输入设备通路）；**L1 是 L2 的技术前置，不可跳过** |
+| 前置依赖     | L1 完成（✅）；**L3 完成（跟踪后端稳定）后再做** |
 
-**验收**：
+**验收（恢复 L2 时沿用）**：
 
 1. 双手同时 tracked（当前单手 both_rate 概念要扩展成 per-hand）
-2. 左右手判定稳定（今天实测 MediaPipe `side_conflicts` 0–10，需要降到稳定）
+2. 左右手判定稳定（MediaPipe `side_conflicts` 0–10，需要降到稳定）
 3. 至少一种双手手势可复现（如双手拉开 = 缩放）
 
-**已知风险**：`side_conflicts` 在手快速移动时会翻转（实测 4–10 次/500 帧），L2 必须先解决。
+**已知风险**：`side_conflicts` 在手快速移动时会翻转（实测 4–10 次/500 帧）；恢复 L2 时先解决。
 
-**与 L1 的关系（2026-12-16）**：L2 与 L1 共用同一套 Monado 集成（UVC 进 Monado 进程、虚拟输入设备、坐标/时间变换），且需要把现有单手管线扩成双手检测/配对并修复 `side_conflicts`；所以先做已收窄的 L1 最小闭环（射線+捏合选择+返回/Home）风险最低，不建议直接跳 L2。
+**与 L1 的关系（2026-12-16）**：L2 与 L1 共用同一套 Monado 集成（UVC 进 Monado 进程、虚拟输入设备、坐标/时间变换），且需要把现有单手管线扩成双手检测/配对并修复 `side_conflicts`；所以先做已收窄的 L1 最小闭环（射线+捏合选择+返回/Home）风险最低，不建议直接跳 L2。
 
 ---
 
-## L3：Mercury 替换 MediaPipe
+## L3：Mercury 替换 MediaPipe（评估结论 2026-12-18）
 
-**目标**：换成 Monado Mercury 算法——它专为双目灰度设计，输出 26 关节 3D 骨架，对 edge-on（手背朝镜头）比 MediaPipe 宽容。
+**状态（2026-12-21 下午）**：🟡 **Gate 0 探针修复 + 首轮指标完成（Go，有条件；`docs/l3-gate0-results.md`）**。已修正 `mercury_probe` 的 payload 行交错解包 bug（旧「0/600、4/300、左右手判反、`--bright-only` 0 检出」均为错图假象）；`enhance + bright-only + 门限 0.7` 下 hand7 亮帧 **190/190（100%，预热 10 帧后）检出、判右手**，c3fix 30/30（100%），hand8 220/222（99.1%，但 DetNet 判成左手——几何手性同 hand7，需手性覆盖）；加 OneEuro 后掌心 0.18/0.31 mm、aim RMS/√2 0.31°（MediaPipe 0.15/0.30 mm、0.175°，约 1.8×）；单帧 12.3 ms（Mac x86，含增强）。此前已完成：评估 `docs/l3-mercury-eval.md`（2026-12-18）；采集套件 `docs/l3-capture-suite.md`（12 段，含实时预览录制、QC 与冻结规则，2026-12-19）；实时预览+录制工具（probe `--preview-port` + `tools/live_view.py`，主机验证通过，**真机待测**）。未完成：12 段套件实拍（设备离线，需连机 + 人工摆姿）；15 Hz 平滑系数/手性覆盖调参；**L2 已跳过**（见 L2 节）。
 
-| 项    | 内容                                |
-| ---- | --------------------------------- |
-| 算法来源 | monado 的 `t_ht_sync` + 两个 ONNX 模型 |
-| 前置依赖 | **NDK**；且要先解决检出率（见下）              |
+**状态（2026-12-23 傍晚）**：**12 段采集套件全部收齐**（`~/hvrg/captures/l3-20261221/`，01–12 + MANIFEST + sha256，另存 `gate1/` 复现数据）；**Gate 1 评测完成、有条件通过**（`docs/l3-gate1-results.md`，脚本 `~/hvrg/mercury-probe/eval_gate1.py`）：组 A 预热后检出 100%×4（≥ MediaPipe 100/100/100/96.8%）、组 B 07/08 侧向 99.5%/98.4% vs 31.6%/44.5%、左右手 12/12 全对、组 A 静止段 +OneEuro 掌心 p95 0.31–0.34 mm 与 MediaPipe 持平；**待微调两项**：① 3D 捏合间距在远距离/浅捏合偏松（02 漏 2 次、03 漏 1 次，组 A 捏合 9/12；palm_len 偏大 9–28% 且随距离膨胀）；② 02 远距离 aim 抖动 0.43° vs MediaPipe 0.13°。工具修复：`live_view.py` 预览锁饥饿 bug（sleep 移出锁外）；`eval_gate1.py` 新增。详见 `docs/session-2026-12-23.md`。
 
-**当前实测（2026-12-14，Mac 上跑 `mercury_probe`）**：
+> **完整评估**：`docs/l3-mercury-eval.md`。结论：**不追 Meta Quest**（MEgATrack 系闭源、只能在 Quest 上通过 OpenXR 使用，无权重/SDK 可移植）；**L3 主线 = Mercury + CV10 图像前端 + 真机亮帧微调**（`mercury_train`），不是零样本换 Mercury；MediaPipe 保留为回归基线并并行做 ROI/跳过 palm detect 瘦身；Orion（2026-12 开源双目模型）作离线教师/观察项；自训轻量双目模型列 L4。15 Hz 亮帧采样上限不变。
 
-| 指标    | Mercury               | MediaPipe（手机）     |
-| ----- | --------------------- | ----------------- |
-| 速度    | **65 fps（15.4 ms/帧）** | 7.6 fps（131 ms/帧） |
-| 检出率   | **18%（22/120 帧，仅左手）** | **100%**          |
-| 左右手判定 | 判为左手                  | 判为右手（`side3d=R`）  |
+**目标**：用 Monado 原生 Mercury 替换 MediaPipe 手追后端，换取 edge-on/侧向鲁棒性、3D 一致性、更低单帧延迟与 Monado 原生集成。
 
-**两个必须先解决的问题**：
+**口径修正**：Mercury 输出 **21 个关键点**（`joints_ml_to_xr[21]`，每目关键点热图 + 深度热图），驱动 26 自由度运动学 LM 拟合；不是 26 个输出关节。
 
-1. **检出率**：`PROBE-NOTES.md` 记录原始置信度 0.4192、加 `medianBlur(3)+CLAHE` 后 0.9342，但「300 帧里 4 帧检出」。原因是**训练域不匹配**——Mercury 检测器在 Index 的可见光灰度上训练，手占画面 1/3；我们的红外条纹把手切碎、手只占 40px 宽、手与背景亮度接近。**L3 不是「换个算法」就完事，前面还有一段图像前端的活。**
-2. **左右手判定相反**：与我们现有管线矛盾，需要确认是左右目图像顺序问题，还是 handedness 判据不同。这直接影响三角化方向，不查清不能上。
+| 项 | 内容 |
+|---|---|
+| 算法来源 | Monado `t_ht_sync_mercury`（`src/xrt/tracking/hand/mercury/`）+ 两个 ONNX 模型：`grayscale_detection_160x160.onnx`（DetNet，7.3 MB）、`grayscale_keypoint_jan18.onnx`（KeyNet，4.0 MB） |
+| 机制 | 检测转跟踪（锁定后每帧只跑 KeyNet，失锁才重跑 DetNet；检测相机按帧交替）、stereographic 域关键点 + 深度热图、跨目一致性、21 点→26 DoF LM 运动学拟合 |
+| 前置依赖 | NDK；图像前端；亮帧状态机；左右手/眼序核对；KeyNet 质量回归；Android ONNX Runtime + OpenCV 裁剪 |
 
-**验收**：
+**当前实测（2026-12-14 Mac x86 探针 `mercury_probe`；2026-12-18 核对源码）**：
 
-1. 检出率 ≥ MediaPipe 同场景水平
-2. 左右手判定与 L0/L1 一致
-3. 输出 26 关节可映射到 L1 的 aim pose
+| 指标 | Mercury | MediaPipe（手机） |
+| --- | --- | --- |
+| 速度 | 8–15 ms/帧（x86 CPU；两模型口径 8–10 ms，早期表 65 fps / 15.4 ms） | 有手 p50 42–52 ms / 无手 30–33 ms |
+| 检出率（hand7 600 帧） | 原图 0/600（max conf 0.4192）；`medianBlur(3)+CLAHE(3.0,8×8)` 后 4/300（max conf 0.9342） | accepted 250/250（100%） |
+| 左右手判定 | 判为左手 | 判为右侧（`side3d=R`） |
 
-**难度评估（2026-12-15，给 L3 启动时参考）**
+**约束核对（2026-12-18）**：15 Hz 不是 USB 带宽瓶颈——实测 `uvc≈45.0 fps`、`bright≈15.0`、`dark≈30.0`（严格 1:2），45 × 615,680 B ≈ 27.7 MB/s ≈ 222 Mbps（HS 480 Mbps 链路约一半，`mismatch/badHdr/err/overflow=0`）；15 Hz 来自固件「1 亮 2 暗」曝光调度 + 软件过滤暗帧（exposure ≤ 500 µs），主机侧不可改。
 
-结论：**难度中偏高，但不是「换个库」**——难点在「图像前端 + 帧调度 + 关键点质量验证 + Android 交叉编译」四块，最大不确定性是**检出率/关键点质量**而非接入本身。比 12-12 做探针时条件好：NDK/16 KB 对齐/bazel 缓存、UVC 取流与真机回放链路（hvrds、hand7/hand8 回归集）、现有 C++ 核心（三角化/pinch/gesture/pointer/变体自检）都可复用；Mercury 探针 harness 在 `~/hvrg/mercury-probe/` 已跑通、模型已下载。
+**必须先解决的问题（零样本不可行）**：
 
-| 环节                   | 现状 / 依据                                                                                                                                                              | 难度     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 图像前端（去红外条纹 + 局部对比度）  | 探针实测 `medianBlur(3)+CLAHE(3.0,8×8)` 把检测置信度 0.42→0.93；需搬到 ARM、接入现有 raw/CLAHE 变体逻辑，并验证不伤 hand7/hand8 回归                                                                | 中      |
-| 帧调度/时序（最大坑之一）        | CV10 亮/暗/暗（1:2），Mercury 假设每帧有效且 `num_frames_before_display=10`；`--bright-only` 因时间戳跳 43 ms 反而 0 检出，混喂只捡到 4/300 帧 → 需改 Monado `hg_sync` 状态机，只在亮帧推进并保证跟踪平滑             | 中偏高    |
-| 左右手判定相反              | 探针判为左手、MediaPipe 判为右手 → 查清左右目顺序还是 handedness 定义不同；不查清不能上（影响三角化方向）                                                                                                    | 低（但必做） |
-| 关键点模型质量未验证           | 只验证到手掌检测可信；`grayscale_keypoint_jan18.onnx` 在红外增强图上的 26 关节精度、到 aim pose/pinch/gesture 的映射均未量过                                                                         | 中偏高    |
-| Android arm64 交叉编译   | 需 ONNX Runtime Android 预编译库 + OpenCV 裁剪（或手写 medianBlur/CLAHE）+ 带 4 处补丁的 Monado 源码（见 `mercury-probe/PROBE-NOTES.md`）；NDK r26d / 16 KB 对齐 / bazel 缓存已就绪；包体预计 +15~25 MB | 中      |
-| 接入 hand-pointer 现有管线 | 有后端接口、变体自检、side gate、pinch/gesture/pointer mapper；Mercury 26 关节需映射到 21 点 / aim pose                                                                                  | 中低     |
-| UVC 取流切换的影响          | 无额外难度：吃同样的 615,680 B 原始帧（hvrds 回放与真机 UVC 均可）；若目标并入 Monado_CV10，Mercury 是 Monado 原生算法，比 MediaPipe→手柄位姿映射更顺                                                            | 低      |
+1. **图像域不匹配（最大）**：Mercury 训练域是 Index 可见光灰度（960×960，手占画面 1/3）；CV10 是 640×480 逆光剪影（手宽约 40 px、手与背景亮度接近、红外条纹切碎轮廓）。`medianBlur(3)+CLAHE(3.0,8×8)` 是必需项，但单独做增强仍只有 4/300 帧 → 需要**微调**。
+2. **帧调度/时序**：Mercury 假设每帧有效（`num_frames_before_display = 10`）；只喂 15 Hz 亮帧因 43 ms 时间戳跳变 0 检出 → 需改 `hg_sync` 状态机（只在亮帧推进、内部时间按 66.7 ms 缩放）。
+3. **左右手判定相反**：探针判左手、MediaPipe 判右手 → 查清是左右目顺序还是 handedness 判据不同（影响三角化方向），不查清不能上。
+4. **关键点模型质量未验证**：只验到手掌检测；KeyNet 在红外增强图上的 21 点精度、到 aim/pinch/gesture 的映射未量过。
+5. **Android arm64 交叉编译**：ONNX Runtime Android 预编译库 + OpenCV 裁剪（或手写 medianBlur/CLAHE）+ 带 4 处补丁的 Monado 源码（`mercury-probe/PROBE-NOTES.md` §4）；NDK r26d / 16 KB 对齐 / bazel 缓存已就绪；包体预计 +15–25 MB。
 
-**Go / No-Go 门槛（先做小实验再决定投入）**：
+**关键加分：Mercury 可训练**：官方 `mercury_train`（FOSDEM 2027：用 NVIDIA EgoHand-v1 自动标注 → 训练 → 回 Monado）；TUM 2026 论文验证换头显域后微调 Mercury 可提升跨设备泛化（SAM 3 自动标注）。L3 的确定性回报来自「自采 CV10 亮帧 + MediaPipe/Orion/EgoHand-v1 自动标注 + 人工抽检 → 微调 DetNet/KeyNet」，把域不匹配变成可控的域适应工程。
 
-1. **检出率**：修完「增强 + 只亮帧调度」后，真机亮帧上能否稳定达到 MediaPipe 当前水平（实机 accepted 250/250、both_rate=1、15 Hz）。探针现状仅 4/300 帧——这是最大门槛。
-2. **手机端速度**：Mac x86 65 fps（8–10 ms/帧）不能直接外推 ARM；需实测 ORT CPU + 增强耗时，预期比 MediaPipe 131 ms 快，但未必到「无感」。
-3. **收益判断**：MediaPipe 目前实机可用（P1-9 自检解决换机/换眼）；Mercury 收益是 edge-on 更宽容、原生 26 关节、可能更快、与 Monado 原生契合。**建议排在 P1-6 APK 之后**，先用真机亮帧做「增强 + 只亮帧调度」小实验验证检出率；若主线是并入 Monado_CV10，优先级可提前（它是那条路的原生解）。
+**社区移植参考**：Leap-Jetson（`OomAngel/leap-jetson`）给 Mercury 加 stereo repair / follow（两目不一致用更可信一眼的 3D 手投影定位另一目 crop；一致时跳过检测）→ 远侧向 3D 出帧 260→1114/2300、跟随修复 526→66、单帧省 18–46%；说明跨目一致性对 edge-on 有效，Android 端可借鉴。
 
-**建议的第一步（最小验证）**：用现有 `mercury_probe`（`--enhance`）在真机亮帧数据（如 c3fix / 新采 UVC 帧回放）上，改帧调度只喂亮帧，统计检出率 + keypoint 稳定性 + 左右手一致性；通过后再启动 Android 交叉编译与接入。
+**L3 执行 Gates（Go / No-Go）**：
+
+1. **Gate 0（1–2 天，现有 `mercury_probe`）✅ 探针修复 + 首轮指标完成（2026-12-21，Go 有条件；`docs/l3-gate0-results.md`）**：修 payload 行交错解包 bug；`medianBlur+CLAHE` 前端 + 仅亮帧 + 门限 0.7；在 `hand7`/`c3fix`/`hand8` 上量检出率与 3D 重复性（hand7 亮帧 190/190=100%、判右手；+OneEuro 掌心 0.18/0.31 mm、aim 0.31°，MediaPipe 0.15/0.30 mm / 0.175°）；`--bright-only` 无需改 `hg_sync` 调度；hand8 暴露 DetNet 左右手判反（几何手性可纠正）。**待补**：12 段套件 `docs/l3-capture-suite.md` 实拍（设备离线）后用 `eval_gate0.py` 出全套数字。
+2. **Gate 1（3–5 天，微调）🟡 评测完成、有条件通过（2026-12-23，`docs/l3-gate1-results.md`）**：12 段套件实测检出/手性/edge-on/掌心重复性达标；待修：3D 捏合间距/尺度校准（远/浅捏合偏松 15–35 mm、palm_len 偏大 9–28%）、15 Hz 平滑系数（02 aim 0.43°）、手性覆盖、`num_frames_before_display=10`。方法：`mercury_train` + 自动标注 + 人工抽检微调 DetNet（必要时 KeyNet）。通过线：全回归集检出 ≥ MediaPipe、3D p95 ≤ MediaPipe 回归值、edge-on 明显优于 MediaPipe、左右手全对。
+3. **Gate 2（1–2 周，端侧）**：Android arm64 ONNX Runtime（CPU 先跑通，再 QNN/GPU delegate），实测 p50 ≤ 20 ms；并入 Monado_CV10 原生 Mercury（替换 Java 服务推理；**虚拟 CF20 设备/映射层在 L3 阶段保留为兼容层，交互模型不动**），保留 MediaPipe 回退开关；L3 之后按 L3.5 节双轨演进交互模型。
+4. **止损线**：Gate 1 两周未达 → L3 收益只剩延迟，退回「MediaPipe 瘦身 + 自训轻量双目模型（L4）」，不追加 Mercury 投入。
+
+**其他候选（详见 `docs/l3-mercury-eval.md` §3–§5）**：
+
+- **Meta Quest / MEgATrack**：论文公开（4 路单色鱼眼 + DetNet/KeyNet + 26 DoF 运动学 + 检测转跟踪），产品版闭源、仅 Horizon OS/OpenXR 可用；CV10 只有 2 目 15 Hz，不可移植也无额外信息量 → 排除（方法学已被 Mercury 吸收）。
+- **A. MediaPipe 瘦身（并行快赢）**：锁定后 ROI / 只跑 landmark 子图 / 跳过 palm detect（省约 1/3 推理）+ QNN/GPU delegate；p50 有手 42–52 → 30–35 ms（目标 ≤25 ms）。不解决 edge-on；保留为长期回归基线。
+- **B. Orion（Abundance 2026-12 开源，观察/离线教师）**：orion-s 40.9M（RTMDet-s 8.86M + StereoFTL3D 32.0M）、orion-tiny 36.9M，21 关节米制 3D，3,662 只手检出 94.8%，A100 89.4 双目 fps；权重 **CC BY-NC-SA 4.0 非商用**、PyTorch/RTMDet 栈、RGB 工业域 → 不上端侧，只作伪标签/离线 bench 参考。
+- **C. 自训轻量 CV10 双目模型（L4）**：3–8M 参数、128×128×2 输入、QNN INT8；用 MediaPipe/Mercury/Orion 当教师；域内最优且权重可商用，但需数据采集 + 3–6 周训练工程。
+- **D. 商业 SDK**（Ultraleap Hyperion、Snapdragon Spaces、PICO/Meta）：绑定硬件/运行时，排除。
+- **E. 相机固件提亮帧率（1亮1暗=22.5 Hz / 2亮1暗=30 Hz）**：阻塞项（见下）；即便可改，推理需先压到 ≤33–44 ms。
+- **F. 自造双目 UVC 相机（OV7251，2026-12-18 评估，不进主线）**：传感器选型合适（global shutter mono VGA、850 nm 灵敏、120 fps），但 ¥200 只接近双模组物料：COTS 双 OV7251 USB2 模组 MOQ 3/面议，单目模组约 ¥230/个，USB3 双目（Leopard）$600+；硬约束是 Android `UsbManager` 不支持等时传输 → 免 root 必须 UVC bulk 端点（CV10 是定制 bulk；低价 UVC 模组多为 iso，只能 root+V4L2）；还须核对硬同步（FSIN）、Y8/YUY2 带宽、手动曝光、≥100–120° FOV、自标定、与眼镜共用 USB-C 的 DP-alt Hub。**结论：推理（42–52 ms）仍是下一瓶颈，先做 L3；仅当 15 Hz 成为阻塞项时买 1 块 COTS 双 OV7251 模组做 1 天验证。**
+
+以下为 2026-12-17 的候选补充原始记录（已归并进 2026-12-18 评估，保留细节）：
 
 **L3 候选方向补充（2026-12-17 10:54，用户决定：一并放入 L3，等 L3 再研究）**
 
@@ -178,15 +196,54 @@
 
 ---
 
+## L3.5：交互模型演进（L3 后，2026-12-21 讨论定稿）
+
+> **定位**：不是新的交付阶段，而是 L3 之后的交互模型演进线。**L3 只换跟踪后端**（MediaPipe → Mercury），交互模型与输出契约在 L3 阶段不动，保证 Gate 0/1/2 指标与 MediaPipe 基线可比；Mercury 的 21 关键点 + 26-DoF 骨架到位后，再按本节升级交互。
+
+### 三层拆分（2026-12-21）
+
+| 层 | 现状 | L3 阶段 | L3 后（L3.5） |
+|---|---|---|---|
+| **跟踪后端** | MediaPipe HandLandmarker（每眼 raw/CLAHE 两套 tracker，42–52 ms） | **替换为 Mercury**（Gate 0/1/2） | 沿用 Mercury（或自训 L4） |
+| **交互模型** | 头瞄 + 捏合（select/trigger）、捏合拖动 = trackpad、7 稳定手势 → Back/Home/Menu/音量± | 不动 | 指节级 pinch/grip 模拟量、更稳的 pinch 滞回、掌面菜单/手腕按钮、双手缩放（恢复 L2 时） |
+| **输出契约** | 虚拟 CF20（30 输入，应用零改动） | **保留为兼容层** | 双轨：虚拟 CF20（默认/回退）+ `XR_EXT_hand_tracking` 原生 26 关节 |
+
+**要点澄清**：
+- 现在的「手势映射 CF20」是**输出契约/兼容层**，不是交互模型本身。主交互是「头瞄（1000 Hz IMU）+ 捏合（15 Hz 手追）」——与 Apple visionOS、Android XR（AXRIF 头瞄配置）、Meta Look-and-Pinch 同构（见 `docs/wp4-gaze-pinch-research.md`）；CF20 只是让只认 controller 的 OpenXR 应用（启动器、Wolvic）零改动可用的壳。
+- 跟踪后端与交互模型是两层，可分开演进；L3 只换后端一个变量，避免「后端 + 交互」同时变导致指标不可比。
+
+### 其他设备的手势交互为何不能整套照搬
+
+| 设备 | 实际做法 | 对 CV10 的可行性 |
+|---|---|---|
+| **Meta Quest / PICO** | 原生 26 关节手追（`XR_EXT_hand_tracking`）；捏合=选择、捏合拖动=滚动、直接触控、掌心菜单、手腕按钮（Quest v66）、双手缩放旋转 | 依赖 60–90 Hz、4 路相机、专用 CV 算力；CV10 只有 15 Hz 亮帧 + 端到端约 90 ms，**直接触控/精细拖动会明显发涩**。可借鉴交互惯例（hover 只反馈、hold 进度环、追丢即松开、目标扩大/磁吸），WP4 已对齐大半 |
+| **Valve Index** | **不是裸手**：手柄电容指追（只有手指 curl，无 3D 手姿），SteamVR Skeletal Input | 借鉴 skeletal input：手指 curl → grip/trigger 模拟量，正好是 Mercury 26-DoF 骨架能做的 |
+| **Xreal One Pro**（2026-08 手势上线） | 需插 **Xreal Eye 单目摄像头** + X1 芯片端侧识别（手部检测/关键点/手势）；捏合=光标移动/点击/拖动、反手捏合=唤出面板、张掌→握拳=校准、竖拇指=自定义、掌心朝下翻腕=翻页；OSD「实验室」开启 + 教学，依赖光照 | 面向 3DoF 眼镜控 2D 界面，不暴露 26 点骨架给应用。可借鉴：小词表、可自定义、有教学与开关；不解决 6DoF VR 应用交互 |
+
+**核心约束**：交互模型与输入带宽（帧率/延迟/有无眼动/相机数）强耦合。15 Hz 亮帧下「高频瞄准源（IMU 头瞄）负责连续指向、低频手追只负责离散确认（捏合）与姿态分类」最稳；Quest 式「手就是光标/手指就是触点」需要高频低延迟，CV10 给不了。
+
+### 落地路径
+
+- **A（L3 内，不动交互）**：Mercury 换后端，输出 21 关键点 + 26-DoF 骨架，继续喂虚拟 CF20；Gate 0/1/2 验收口径不变。
+- **B（L3 后，仍在虚拟 CF20 契约内升级）**：骨架指节级 curl → grip/trigger 模拟量、更稳的 pinch 滞回（减少 15 Hz 下抖动/掉捏合）；骨架规则做手势分类（edge-on/手背比 MediaPipe 21 点更稳）；掌面菜单/手腕按钮；双指滚动、双手缩放（需恢复 L2/双手跟踪）。
+- **C（并行/随后，原生手追路径）**：Monado 源码已有 `XR_EXT_hand_tracking`（`src/xrt/state_trackers/oxr/oxr_hand_tracking.c`），且 `src/xrt/drivers/ht/ht_driver.c` 直接调用 `t_hand_tracking_sync_mercury_create` 并实现 `get_hand_tracking` → Mercury 接入后可原生把 26 关节骨架给支持的应用；`XR_EXT_hand_interaction` 扩展在源码里有支持位（`extension_support.py` / `oxr_instance.c`，实际可用性待验证）；虚拟 CF20 保留为默认/回退。双轨：controller 应用走 CF20，手追原生应用走 `XR_EXT_hand_tracking`。
+- **D（恢复 L2 时）**：双手交互（缩放/旋转/相对位移）。
+
+**不做/边界**：不照搬 Quest 直接触控（15 Hz + 约 90 ms 不支持）；Index 是手柄指追不是裸手方案；Xreal 手势是 3DoF 眼镜的轻量词表，不解决 6DoF VR 交互；自定义手势收敛在 4–6 个高价值项 + 菜单兜底（沿用 WP4 结论）。
+
+---
+
 ## 依赖关系
 
 ```
-NDK  ──┬──> L1 (monado 插件)
-       ├──> L2 (复用 L1)
+NDK  ──┬──> L1 (monado 插件)  ✅ WP1–WP5
        └──> L3 (Mercury 交叉编译)
 
-Mercury 检出率修复 ──> L3
-side_conflicts 修复 ──> L2
+L1 ✅ ──> L3（当前主线）──> L3.5（交互模型演进：CF20 契约内增强 + XR_EXT_hand_tracking 双轨）
+L3 ──> L2（双手，⏸ 暂缓，L3 后评估）
+L3 采集套件（12 段）──> Gate 0 / Gate 1
+Mercury 图像前端+调度+微调 ──> L3
+side_conflicts 修复 ──> L2（暂缓）
 ```
 
 **NDK 是 L1–L3 的共同前置**，这也是为什么它值得先装：装它不是为了「加速」，而是解锁「在设备上跑自定义原生代码」的能力。
@@ -915,8 +972,8 @@ adb logcat -d -v time | grep -E "HPPipeline|HPHandService|HPUvc|HPAccessibility|
 | # | 任务 | 对应阶段 |
 |---|---|---|
 | 11 | Mercury 替换 MediaPipe（鲁棒性 + 可能更快） | **L3** |
-| 12 | 遮挡恢复（手被挡后继续） | L2 增强 |
-| 13 | 双手 | **L2**（README 明确首版不做） |
+| 12 | 遮挡恢复（手被挡后继续） | L2 增强（⏸ 暂缓，L3 后） |
+| 13 | 双手 | **L2**（⏸ 暂缓，L3 后；README 明确首版不做） |
 | 14 | **灵敏度/增距改进**（2026-12-16 记录，待后续）：在默认 FOV 18°（×2.94）之外提高光标移动距离/降低手部摆幅 | 产品线增强 |
 
 **P2-14 候选方案（待选型，先与原 FOV 18° 一起对比）**：
@@ -944,4 +1001,5 @@ adb logcat -d -v time | grep -E "HPPipeline|HPHandService|HPUvc|HPAccessibility|
 P0 全部完成（P0-2 于 2026-12-15 记为通过）；P1-6 于 2026-12-16 实机验证通过；P1-7 于 2026-12-16 接入 HID 自动读标定；P1-8 免 root 于 2026-12-15 验证；P1-9 于 2026-12-15 完成。
 **相机采集路线（2026-12-15 起）**：不再用 `/dev/video2`，统一走免 root UVC 用户态取流（runbook §9.35 ⑥⑦）。
 **下一步候选（2026-12-17 15:20 更新）**：① ~~真实手势复验自定义映射 + 自检 `undetermined` 自动重试入口~~ **✅ 已完成并实机验证（17:01 APK，session §14）**；② **L1 WP1 Monado_CV10 构建门禁**：~~源码构建~~ **✅ 已通过（2026-12-17 05:30，Preview Debug APK `1415b683…33d1`，`docs/l1-wp1-monado-build-gate.md`）**；~~实机门禁~~ **✅ 已通过（2026-12-17 11:21：装机 + 授权 + Broker + `hello_xr`/3D 启动器双目出画 + IMU 头追 1000 Hz；`docs/l1-wp1-monado-build-gate.md` §5.1）**；~~**L1 WP2 手追进 Monado 进程（连续 aim pose）**~~ **✅ 已通过（2026-12-17 11:59：服务层 + 原生层 ~15 Hz aim pose，pinch 位可用；APK `69a3a5be…4669`；`docs/l1-wp2-monado-hand-aim.md`）** → ~~**WP3 虚拟 CF20 设备（aim/grip 射线 + 捏合 = 扳机/select，`khr/simple_controller` + `XR_HUAWEI_controller_interaction`；门禁：3D 启动器射线指向控件 + 捏合选择、`hello_xr` select 触发）**~~ **✅ 3D 启动器门禁已通过（2026-12-17 15:20：gaze + pinch 收尾，设备 `Huawei CV10 bare-hand CF20 controller` id=7 inputs=30，注视卡片捏合成功打开 Wolvic；APK `2d6b133a…c95b`；`docs/l1-wp3-monado-virtual-cf20.md`；`hello_xr` select 待顺测）** → **下一步：WP4 CF20 全功能动作映射与交互设计**（2026-12-17 16:10 前置调研完成：主流 gaze+pinch 借鉴 + 三层手势映射方案，`docs/wp4-gaze-pinch-research.md`；实施顺序：① 启动器 hover 高亮/命中扩边 + `hello_xr` select 顺测 ② 暴露 `GESTURE_STABLE` + hold/cooldown 状态机 → Back/Home/Menu/音量± ③ 捏合拖动→trackpad ④ 误触率定稿/可自定义映射）；③ ~~CV10-projector fork 接入裸手虚拟 CF20 输入~~ **（搁置，L2/L3 之后回头考虑）**；④ P2-14 增距改进（速度自适应加速 / 相对位移+离合）；⑤ L2（双手、遮挡恢复、`side_conflicts`、第二层手部 landmark 绝对准确度）与 L3 Mercury（Go/No-Go 见上）、P1-6 遗留细化（长时稳定性、多眼镜验证、release 签名与权限引导）。
+**2026-12-21 状态更新（覆盖上面 12-17 快照中 L2/L3 的表述）**：**L1 ✅ 主线完成**（WP4 gaze+pinch 交互增强 + WP5 可配置手势映射；2026-12-18 已提 PR #3 <https://github.com/RayforLoy/Monado_CV10/pull/3> 并发布 Release `v0.1.4-rc.14-hand-wp5`；WP6 鲁棒性/延迟打磨、左手与输入源切换留后续）；**L2 ⏸ 跳过**（2026-12-18 决定直接进 L3，仅保留左手入画测试 → 套件 10 段、双手素材 → 套件 12 段）；**L3 🟡 Gate 0 准备**：评估 `docs/l3-mercury-eval.md`、采集套件 `docs/l3-capture-suite.md`、实时预览+录制（probe `--preview-port` + `tools/live_view.py`，真机待测）已就绪；下一步 = 设备连上后先跑真机 60 帧预览录制验证 → 录 12 段套件 → 改 `mercury_probe` 出 Gate 0 数据；15 Hz 已确认非 USB 带宽瓶颈（固件 1 亮 2 暗调度）；DIY OV7251 双目相机评估为不进主线（见 L3 候选 F）；**L3.5 交互模型演进**已讨论定稿（2026-12-21，见 L3.5 节：L3 阶段交互模型不动、CF20 为兼容层，L3 后按指节级捏合/掌面菜单/原生 `XR_EXT_hand_tracking` 双轨演进）；**Gate 0 探针修复 + 首轮指标完成**（2026-12-21 下午，hand7 亮帧 190/190=100% 检出、判右手，详见 `docs/l3-gate0-results.md`）。
 **项目目标**：始终是给**华为 VR Glass（CV10）**做手势追踪（不是华为 Vision Glass）；目标用户用同款眼镜，出厂标定按台从 HID locator 自动读取，不做用户侧棋盘格标定流程。

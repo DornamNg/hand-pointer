@@ -19,6 +19,7 @@ NAME="session-$(date +%Y%m%d-%H%M%S)"
 DEVICE="/dev/video2"
 DRY_RUN=0
 SKIP_BUILD=0
+PUSH_ONLY=0
 USE_SU="${USE_SU:-0}"
 
 usage() {
@@ -31,6 +32,7 @@ usage: $(basename "$0") [options]
   --out DIR      local directory for the pulled dataset (default $PULL_DIR)
   --su           run the probe through su -c (needed when /dev/video* is 0660)
   --skip-build   reuse the existing probe binary
+  --push-only    push probe and its native libraries, then exit (no capture)
   --dry-run      print the commands instead of touching the device
   -h, --help     show this message
 EOF
@@ -44,6 +46,7 @@ while (( $# > 0 )); do
         --out)        PULL_DIR="${2:?--out needs a value}"; shift 2 ;;
         --su)         USE_SU=1; shift ;;
         --skip-build) SKIP_BUILD=1; shift ;;
+        --push-only)  PUSH_ONLY=1; shift ;;
         --dry-run)    DRY_RUN=1; shift ;;
         -h|--help)    usage; exit 0 ;;
         *)            printf 'unknown option: %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
@@ -125,7 +128,27 @@ fi
 shell_ "mkdir -p $REMOTE_DIR"
 run "$ADB" push "$PROBE" "$REMOTE_DIR/"
 run "$ADB" push "$STL_LIB" "$REMOTE_DIR/"
+# The probe's DT_NEEDED names hvr_mediapipe_hand_backend.so, and that library
+# in turn needs libopencv_java4.so. Pushing the current pair alongside the
+# binary keeps a rebuilt probe from failing at exec against a stale device
+# copy (missing symbols / mismatched OpenCV). Missing files are tolerated:
+# capture itself never calls the backend, and an older device setup may rely
+# on whatever is already there.
+BACKEND_SO="${MEDIAPIPE_BACKEND_SO:-$REPO/hand-pointer/third_party/mediapipe-src/bazel-bin/hvr_backend/hvr_mediapipe_hand_backend.so}"
+OPENCV_SO="${ANDROID_OPENCV_SO:-$REPO/hand-pointer/third_party/mediapipe-src/bazel-out/arm64-v8a-opt/bin/_solib_arm64-v8a/_U@android_Uopencv_S_S_Clibopencv_Uarm64-v8a___Usdk_Snative_Slibs_Sarm64-v8a/libopencv_java4.so}"
+if [[ -r "$BACKEND_SO" ]]; then
+    run "$ADB" push "$BACKEND_SO" "$REMOTE_DIR/"
+fi
+if [[ -r "$OPENCV_SO" ]]; then
+    run "$ADB" push "$OPENCV_SO" "$REMOTE_DIR/"
+fi
 shell_ "chmod 755 $REMOTE_DIR/hand-pointer-probe"
+
+if (( PUSH_ONLY )); then
+    printf 'pushed %s -> %s (probe, libc++_shared, backend, opencv when present)\n' \
+        "$PROBE" "$REMOTE_DIR"
+    exit 0
+fi
 
 # These four lines are the only way to tell a permission problem from a
 # wrong-node problem, so always keep them in the log.
