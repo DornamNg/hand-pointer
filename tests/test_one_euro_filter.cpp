@@ -50,11 +50,37 @@ void test_motion_reduces_a_single_jump() {
           "one noisy jump is attenuated");
 }
 
+/// Depth noise dominates aim jitter, so the default config smooths z harder
+/// than x/y (Gate 1 clip 02: 3D aim RMS 0.431 deg vs x/y-only 0.105 deg).
+void test_depth_axis_is_smoothed_more_than_image_plane() {
+    constexpr std::int64_t ms = 1'000'000;
+    hand_pointer::OneEuroFilter3 filter;
+    filter.filter(Eigen::Vector3d::Zero(), 1000 * ms);
+    const auto step =
+        filter.filter(Eigen::Vector3d(0.1, 0.0, 0.1), 1000 * ms + 66'666'667);
+    check(step.x() > 0.0 && step.x() < 0.1, "x step is attenuated");
+    check(step.z() > 0.0 && step.z() < 0.1, "z step is attenuated");
+    check(step.z() < step.x(),
+          "z moves less than x under the same step: depth is smoothed more");
+
+    // Same cutoff on all axes has to stay symmetric.
+    hand_pointer::OneEuroFilterConfig iso;
+    iso.depth_min_cutoff_hz = iso.min_cutoff_hz;
+    hand_pointer::OneEuroFilter3 symmetric(iso);
+    symmetric.filter(Eigen::Vector3d::Zero(), 1000 * ms);
+    const auto equal_step =
+        symmetric.filter(Eigen::Vector3d(0.1, 0.0, 0.1),
+                         1000 * ms + 66'666'667);
+    check(std::abs(equal_step.x() - equal_step.z()) < 1e-12,
+          "equal cutoffs give equal x and z response");
+}
+
 }  // namespace
 
 int main() {
     test_constant_and_invalid_time();
     test_motion_reduces_a_single_jump();
+    test_depth_axis_is_smoothed_more_than_image_plane();
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";

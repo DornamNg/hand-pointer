@@ -61,8 +61,38 @@ struct PinchConfig {
     bool use_ratio_gate = true;
     /// 0.48 x a 94 mm palm is the old 45 mm gate on hand7's scale; 0.58 x palm
     /// is the old 55 mm release. The 21% hysteresis is the same as 45/55.
-    double enter_ratio = 0.48;
-    double release_ratio = 0.58;
+    ///
+    /// With the dual-ratio gate (the default, see `use_dual_ratio_gate`) these
+    /// two numbers gate the *image-plane* gap: the length of only the x/y
+    /// component of (index_tip - thumb_tip). Depth noise cannot inflate it.
+    ///
+    /// The Gate 1 numbers 0.48/0.58 were measured on Mercury's wrist-to-middle-
+    /// MCP palm length; `palm_length_m` here is wrist-to-index-MCP, 3.4% longer
+    /// on the suite, so the ratios are rescaled (0.48/1.034 = 0.464).
+    double enter_ratio = 0.465;
+    double release_ratio = 0.565;
+    /// Dual-ratio pinch gate (Gate 1 tuning, docs/l3-gate1-tune.md).
+    ///
+    /// The 3D thumb-index gap is inflated by thumb/index depth disagreement
+    /// (|dz|): on clip 02 at 52 cm the image-plane gap of a real pinch was
+    /// 28.7 mm (same as MediaPipe's 27.9 mm) while the 3D gap was 63.6 mm
+    /// because dz was 57 mm. A single 3D ratio gate therefore missed 2 of 3
+    /// pinches at distance and 1 of 3 at low light. Requiring BOTH
+    ///   image-plane gap / palm < enter_ratio       (0.465)
+    ///   3D gap / palm         < enter_ratio_3d     (0.56, loose upper bound)
+    /// (both rescaled from 0.48/0.58 for the wrist-to-index-MCP palm; feasible
+    /// ranges on the 12 clips are 0.446-0.491 and 0.546-0.569).
+    /// recovers group A 12/12 pinches while keeping 0 false presses on the
+    /// occlusion/two-hand/motion clips: when occlusion or overlapping palms
+    /// shrink the image-plane gap but the depth mismatch stays large, the 3D
+    /// gate blocks the press (clip 11: r2 0.45 but r3 0.61).
+    ///
+    /// Release is the OR of the two release ratios (either gap opening is
+    /// enough). Set `use_dual_ratio_gate = false` for the pre-2026-12-23
+    /// single 3D ratio gate (enter_ratio/release_ratio against the 3D gap).
+    bool use_dual_ratio_gate = true;
+    double enter_ratio_3d = 0.56;
+    double release_ratio_3d = 0.66;
     double enter_mm = 45.0;
     double release_mm = 55.0;
     /// Samples in the gap median window.
@@ -122,8 +152,12 @@ public:
     PinchEvent update(const HandObservation& observation);
     void reset();
     PinchState state() const;
-    /// Median of the window, or a negative value while the window is empty.
+    /// Median of the 3D gap window, or a negative value while the window is
+    /// empty.
     double median_gap_mm() const;
+    /// Median of the image-plane (x,y) gap window, or a negative value while
+    /// the window is empty.
+    double median_image_gap_mm() const;
     /// How many frames in a row have arrived without a usable observation.
     /// Reported by diagnostics; nothing downstream branches on it.
     int missing_frames() const { return missing_frames_; }
@@ -135,16 +169,25 @@ private:
     /// millimetres internally -- it only moves where the thresholds sit -- so
     /// the median window keeps its meaning and nothing else has to change.
     struct Gate {
+        /// 3D gap thresholds (in the dual gate these come from the relaxed
+        /// 3D ratios; in the absolute fallback they are enter_mm/release_mm).
         double enter_mm = 0.0;
         double release_mm = 0.0;
+        /// Image-plane gap thresholds; only meaningful when
+        /// `image_gate_active` is true.
+        double enter_image_mm = 0.0;
+        double release_image_mm = 0.0;
         bool ratio_active = false;
+        bool image_gate_active = false;
     };
 
     Gate gate_for(const HandObservation& observation) const;
     PinchEvent on_missing(PinchReason reason, std::int64_t timestamp_ns);
     void force_release(PinchEvent* event, PinchReason reason);
-    void push_gap(double gap_mm);
+    void push_gap(double gap_mm, double image_gap_mm);
+    double median_of(const std::array<double, kMaxMedianWindow>& window) const;
     double median_gap() const;
+    double median_image_gap() const;
     static double index_extension(const HandObservation& observation);
 
     PinchConfig config_;
@@ -152,6 +195,7 @@ private:
     bool armed_ = false;
     bool has_pressed_ = false;
     std::array<double, kMaxMedianWindow> gaps_{};
+    std::array<double, kMaxMedianWindow> image_gaps_{};
     int gap_count_ = 0;
     int missing_frames_ = 0;
     double missing_ms_ = 0.0;

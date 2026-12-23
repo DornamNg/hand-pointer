@@ -148,3 +148,27 @@
 3. **Gate 1 模型微调清单（需另采训练数据）**：指尖深度一致性（修 Δz 大 → aim 抖 + 捏合 3D 虚高）、组 B 手背拇指尖、掌长尺度；
    训练数据另采（换日期/光照/手型/背景），套件永远只作测试集。
 4. 本实验脚本与输出：`~/hvrg/mercury-probe/tune_gate1_*.py`（读 `~/hvrg/captures/l3-20261221/gate1/`）。
+
+---
+
+## D. 落地记录（2026-12-23 晚）
+
+按「先落地双比值规则 + z 轴滤波」实施，改动全部在 `hand-pointer`（`Monado_CV10` 按此前约定未动）：
+
+1. **双比值捏合门（`core/include/hand_pointer/pinch_state_machine.h` / `core/src/pinch_state_machine.cpp`）**
+   - 默认 `use_dual_ratio_gate = true`：`image-plane gap/palm < enter_ratio` 且 `3D gap/palm < enter_ratio_3d` 才按下；
+     释放取两者之比「或」（任一超过 release 阈值），保留 median3、回差 0.10、release 确认 2 帧、不应期 6 帧、绝对毫米回退（palm 不可用时）。
+   - **阈值换算**：Gate 1 的 0.48/0.58 是按 Mercury 的 `wrist→middle-MCP` 掌长标定的；`hand-pointer` 的 `palm_length_m`
+     是 `wrist→index-MCP`（MediaPipe landmark 0→5），在 12 段数据上比前者长 3.4%（实测 1.034×），所以默认阈值按比例收紧为
+     **0.465/0.565（像面）**、**0.56/0.66（3D）**。在 12 段上用该掌长的可行域：像面 enter 0.446–0.491、3D enter 0.546–0.569。
+   - 旧行为可回退：`use_dual_ratio_gate = false`（probe 参数 `--single-ratio-gate`）；新增 probe 参数 `--enter-ratio-3d=`、`--release-ratio-3d=`。
+   - **验证**：用真实 C++ `PinchStateMachine` 回放 `gate1/*.jsonl`（生产式：所有亮帧含缺失帧、真实时间戳、真实掌宽/食指伸展门、`palm_length_m` 用 wrist→index-MCP）：
+     01/02/03/04 = 3/3/3/3 次按下；10 = 2/2；09/11/12 = 0；05–08 = 0（组 B 模型层限制，按套件不设门槛）。
+
+2. **z 轴独立平滑（`core/include/hand_pointer/one_euro_filter.h` / `core/src/one_euro_filter.cpp`）**
+   - `OneEuroFilterConfig` 新增 `depth_min_cutoff_hz`（默认 0.15 Hz），x/y 仍用 `min_cutoff_hz`（默认 1.0 Hz）、`beta = 0.05`、
+     导数截止 1.0 Hz；app JNI（`handpointer_jni.cpp`）与 probe replay 默认构造的 `OneEuroFilter3` 自动生效。
+   - 单元测试：同一步阶下 z 位移 < x 位移；把 z 截止设为与 x/y 相同则响应对称。
+
+3. **测试**：`cmake --build /tmp/hp-build && ctest` → 19/19 通过；新增双比值 3 个用例（深度差导致 3D 间距虚高的真实捏合、遮挡段
+   像面近但 3D 不合拢必须拒绝、释放的「或」条件）与 z 轴平滑用例。

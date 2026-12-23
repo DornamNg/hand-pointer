@@ -63,7 +63,8 @@ void usage() {
         << "   --release-confirm=<n>, --median-window=<n>,\n"
         << "   --side-gate=<any|geometry|strict|lenient|off>,\n"
         << "   --no-live-stream, --no-reconnect,\n"
-        << "   --no-ratio-gate, --enter-ratio=<r>, --release-ratio=<r>,\n"
+        << "   --no-ratio-gate, --single-ratio-gate, --enter-ratio=<r>,\n"
+        << "   --release-ratio=<r>, --enter-ratio-3d=<r>, --release-ratio-3d=<r>,\n"
         << "   --stale-ms=<ms>, --udp=<host:port>)\n";
 #endif
 }
@@ -867,8 +868,14 @@ struct SmokeOptions {
     /// fixed millimetre gate is a different physical gap on every capture.
     /// `--no-ratio-gate` restores the absolute 45/55 mm gate for the A/B.
     bool use_ratio_gate = true;
-    double enter_ratio = 0.48;
-    double release_ratio = 0.58;
+    /// Image-plane (x,y) ratio thresholds for the dual-ratio gate.
+    double enter_ratio = 0.465;
+    double release_ratio = 0.565;
+    /// 3D ratio thresholds for the dual gate; `--single-ratio-gate` restores
+    /// the pre-2026-12-23 single 3D gate using enter_ratio/release_ratio.
+    bool use_dual_ratio_gate = true;
+    double enter_ratio_3d = 0.56;
+    double release_ratio_3d = 0.66;
     /// "host:port" to broadcast one text datagram per processed frame. Empty
     /// keeps the probe a pure transcript reader.
     std::string udp_target;
@@ -1026,6 +1033,9 @@ bool backend_smoke(const std::string& model_path,
     pinch_config.use_ratio_gate = options.use_ratio_gate;
     pinch_config.enter_ratio = options.enter_ratio;
     pinch_config.release_ratio = options.release_ratio;
+    pinch_config.use_dual_ratio_gate = options.use_dual_ratio_gate;
+    pinch_config.enter_ratio_3d = options.enter_ratio_3d;
+    pinch_config.release_ratio_3d = options.release_ratio_3d;
     hand_pointer::PinchStateMachine pinch(pinch_config);
     hand_pointer::PointerMapper pointer;
     hand_pointer::V4L2Source source;
@@ -1805,7 +1815,9 @@ bool backend_smoke(const std::string& model_path,
               // window are not comparable.
               << " median_window=" << options.median_window
               << " gate=" << (options.use_ratio_gate ? "ratio" : "mm")
+              << " dual_gate=" << (options.use_dual_ratio_gate ? 1 : 0)
               << " enter_ratio=" << options.enter_ratio
+              << " enter_ratio_3d=" << options.enter_ratio_3d
               << " min_detect=" << options.min_detect_confidence
               // Zero attempts on a clean capture is the whole zero-trigger
               // claim: a crop that is never taken cannot move a landmark.
@@ -1929,6 +1941,22 @@ int main(int argc, char** argv) {
         } else if (tail.rfind("--release-ratio=", 0) == 0) {
             options.release_ratio = std::atof(tail.c_str() + 16);
             if (!(options.release_ratio > 0.0 && options.release_ratio < 2.0)) {
+                usage();
+                return 2;
+            }
+        } else if (tail == "--single-ratio-gate") {
+            // Pre-2026-12-23 gate: enter_ratio/release_ratio against the 3D
+            // gap only, for the A/B on a capture.
+            options.use_dual_ratio_gate = false;
+        } else if (tail.rfind("--enter-ratio-3d=", 0) == 0) {
+            options.enter_ratio_3d = std::atof(tail.c_str() + 17);
+            if (!(options.enter_ratio_3d > 0.0 && options.enter_ratio_3d < 2.0)) {
+                usage();
+                return 2;
+            }
+        } else if (tail.rfind("--release-ratio-3d=", 0) == 0) {
+            options.release_ratio_3d = std::atof(tail.c_str() + 19);
+            if (!(options.release_ratio_3d > 0.0 && options.release_ratio_3d < 2.0)) {
                 usage();
                 return 2;
             }

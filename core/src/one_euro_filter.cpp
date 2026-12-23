@@ -47,8 +47,10 @@ Eigen::Vector3d OneEuroFilter3::filter(const Eigen::Vector3d& sample,
 
     Eigen::Vector3d filtered;
     for (int axis = 0; axis < 3; ++axis) {
+        const double base_cutoff =
+            (axis == 2) ? config_.depth_min_cutoff_hz : config_.min_cutoff_hz;
         const double cutoff =
-            config_.min_cutoff_hz + config_.beta * std::abs(derivative[axis]);
+            base_cutoff + config_.beta * std::abs(derivative[axis]);
         const double alpha = smoothing_factor(dt_seconds, cutoff);
         filtered[axis] = alpha * sample[axis] +
                          (1.0 - alpha) * previous_value_[axis];

@@ -7,9 +7,17 @@
 namespace hand_pointer {
 
 struct OneEuroFilterConfig {
+    /// Minimum cutoff for the image-plane axes (x, y).
     double min_cutoff_hz = 1.0;
     double beta = 0.05;
     double derivative_cutoff_hz = 1.0;
+    /// Minimum cutoff for the depth axis (z, along the optical axis).
+    ///
+    /// Gate 1 found aim jitter is dominated by depth noise: on clip 02 at 52 cm
+    /// the 3D aim RMS was 0.431 deg while the x/y-only aim was 0.105 deg.
+    /// Smoothing only z (0.15 Hz vs 1.0 Hz for x/y) cuts group A static aim
+    /// RMS to 0.140-0.229 deg while costing only 1.18x motion deviation.
+    double depth_min_cutoff_hz = 0.15;
 };
 
 class OneEuroFilter3 {

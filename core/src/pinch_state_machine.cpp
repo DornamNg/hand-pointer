@@ -70,9 +70,21 @@ PinchStateMachine::Gate PinchStateMachine::gate_for(
         // dividing by a degenerate landmark set.
         return gate;
     }
+    gate.ratio_active = true;
+    if (config_.use_dual_ratio_gate) {
+        // Image-plane gate is the primary one; the 3D gate is a looser upper
+        // bound that rejects depth-inconsistent frames (occlusion, overlapping
+        // hands) which shrink the projected gap without a real pinch.
+        gate.enter_mm = config_.enter_ratio_3d * palm_mm;
+        gate.release_mm = config_.release_ratio_3d * palm_mm;
+        gate.enter_image_mm = config_.enter_ratio * palm_mm;
+        gate.release_image_mm = config_.release_ratio * palm_mm;
+        gate.image_gate_active = true;
+        return gate;
+    }
+    // Pre-2026-12-23 single 3D ratio gate.
     gate.enter_mm = config_.enter_ratio * palm_mm;
     gate.release_mm = config_.release_ratio * palm_mm;
-    gate.ratio_active = true;
     return gate;
 }
 
@@ -97,11 +109,13 @@ PinchEvent PinchStateMachine::update(const HandObservation& observation) {
         return event;
     }
 
-    const double gap_mm =
-        (observation.index_tip.position_m - observation.thumb_tip.position_m)
-            .norm() *
-        1000.0;
-    if (!std::isfinite(gap_mm)) {
+    const Eigen::Vector3d gap_vector =
+        observation.index_tip.position_m - observation.thumb_tip.position_m;
+    const double gap_mm = gap_vector.norm() * 1000.0;
+    // The optical axis is z: the image-plane component is x/y only.
+    const double image_gap_mm =
+        std::hypot(gap_vector.x(), gap_vector.y()) * 1000.0;
+    if (!std::isfinite(gap_mm) || !std::isfinite(image_gap_mm)) {
         // found == true with unusable coordinates is a dropout wearing a
         // different hat: nothing downstream can use this frame.
         return on_missing(PinchReason::kBadRayGap, observation.timestamp_ns);
@@ -109,13 +123,20 @@ PinchEvent PinchStateMachine::update(const HandObservation& observation) {
     missing_frames_ = 0;
     missing_ms_ = 0.0;
     hole_start_ns_ = 0;
-    push_gap(gap_mm);
+    push_gap(gap_mm, image_gap_mm);
     ++frame_;
     const double gap = median_gap();
+    const double image_gap = median_image_gap();
     const Gate gate = gate_for(observation);
+    const bool past_release =
+        gap > gate.release_mm ||
+        (gate.image_gate_active && image_gap > gate.release_image_mm);
+    const bool below_enter =
+        gap < gate.enter_mm &&
+        (!gate.image_gate_active || image_gap < gate.enter_image_mm);
 
     if (state_ == PinchState::kPinched) {
-        if (gap > gate.release_mm) {
+        if (past_release) {
             ++open_frames_;
             if (open_frames_ >= config_.release_confirm_frames) {
                 state_ = PinchState::kOpen;
@@ -137,7 +158,7 @@ PinchEvent PinchStateMachine::update(const HandObservation& observation) {
     }
     open_frames_ = 0;
 
-    if (gap > gate.release_mm) {
+    if (past_release) {
         armed_ = true;
         event.reason = PinchReason::kOpen;
         return event;
@@ -154,7 +175,7 @@ PinchEvent PinchStateMachine::update(const HandObservation& observation) {
         event.reason = PinchReason::kFillingWindow;
         return event;
     }
-    if (gap >= gate.enter_mm) {
+    if (!below_enter) {
         event.reason = PinchReason::kBetweenThresholds;
         return event;
     }
@@ -198,26 +219,41 @@ double PinchStateMachine::median_gap_mm() const {
     return gap_count_ > 0 ? median_gap() : -1.0;
 }
 
-void PinchStateMachine::push_gap(double gap_mm) {
+double PinchStateMachine::median_image_gap_mm() const {
+    return gap_count_ > 0 ? median_image_gap() : -1.0;
+}
+
+void PinchStateMachine::push_gap(double gap_mm, double image_gap_mm) {
     const int window = config_.median_window;
     if (gap_count_ < window) {
         gaps_[gap_count_] = gap_mm;
+        image_gaps_[gap_count_] = image_gap_mm;
         ++gap_count_;
         return;
     }
-    // Keep gaps_[0, count) in chronological order; at most 9 doubles, so the
-    // shift is cheaper than the index arithmetic a ring buffer would need.
+    // Keep the windows in chronological order; at most 9 doubles, so the shift
+    // is cheaper than the index arithmetic a ring buffer would need.
     std::move(gaps_.begin() + 1, gaps_.begin() + window, gaps_.begin());
     gaps_[window - 1] = gap_mm;
+    std::move(image_gaps_.begin() + 1, image_gaps_.begin() + window,
+              image_gaps_.begin());
+    image_gaps_[window - 1] = image_gap_mm;
 }
 
-double PinchStateMachine::median_gap() const {
+double PinchStateMachine::median_of(
+    const std::array<double, kMaxMedianWindow>& window) const {
     std::array<double, kMaxMedianWindow> sorted{};
-    std::copy_n(gaps_.begin(), gap_count_, sorted.begin());
+    std::copy_n(window.begin(), gap_count_, sorted.begin());
     const int middle = gap_count_ / 2;
     std::nth_element(sorted.begin(), sorted.begin() + middle,
                      sorted.begin() + gap_count_);
     return sorted[static_cast<std::size_t>(middle)];
+}
+
+double PinchStateMachine::median_gap() const { return median_of(gaps_); }
+
+double PinchStateMachine::median_image_gap() const {
+    return median_of(image_gaps_);
 }
 
 double PinchStateMachine::index_extension(

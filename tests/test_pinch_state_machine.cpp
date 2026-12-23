@@ -44,6 +44,27 @@ hand_pointer::HandObservation hand(double gap_mm,
     return value;
 }
 
+/// A hand specified by the image-plane (x) and depth (z) thumb-to-index gap.
+/// The 3D gap is hypot(image_gap_mm, depth_gap_mm) -- the same decomposition
+/// the dual-ratio gate uses.
+hand_pointer::HandObservation hand_3d(double image_gap_mm,
+                                      double depth_gap_mm,
+                                      double palm_length_m) {
+    hand_pointer::HandObservation value;
+    value.found = true;
+    value.wrist.position_m = Eigen::Vector3d(0.0, 0.0, 0.30);
+    value.index_tip.position_m = Eigen::Vector3d(0.0, 0.0, 0.12);
+    value.thumb_tip.position_m =
+        value.index_tip.position_m +
+        Eigen::Vector3d(image_gap_mm * 1e-3, 0.0, depth_gap_mm * 1e-3);
+    value.quality.rays_measured = true;
+    value.quality.index_ray_gap_m = 0.001;
+    value.quality.palm_measured = true;
+    value.quality.palm_width_m = 0.08;
+    value.quality.palm_length_m = palm_length_m;
+    return value;
+}
+
 /// A machine plus the clock it is fed from.
 ///
 /// The clock is explicit because the tolerances are durations now: a test that
@@ -64,6 +85,12 @@ struct Rig {
                                   double palm_width_m = 0.08,
                                   double ray_gap_m = 0.001) {
         auto value = hand(gap_mm, index_reach_m, palm_width_m, ray_gap_m);
+        now_ns += step_ns;
+        value.timestamp_ns = now_ns;
+        return pinch.update(value);
+    }
+
+    hand_pointer::PinchEvent feed(hand_pointer::HandObservation value) {
         now_ns += step_ns;
         value.timestamp_ns = now_ns;
         return pinch.update(value);
@@ -435,10 +462,13 @@ void test_ratio_gate_scales_with_palm_length() {
         return -1;
     };
 
-    // 0.48 * 94 = 45.1 mm, so 45 is the first step below the gate.
-    check(press_gap(0.094, true) == 45, "a 94 mm palm presses at 45 mm");
-    // 0.48 * 86 = 41.3 mm: 45 no longer crosses, 40 does.
-    check(press_gap(0.086, true) == 40, "an 86 mm palm presses at 40 mm");
+    // The z-only synthetic gap has zero image-plane gap, so the image gate
+    // passes trivially and the relaxed 3D gate decides: 0.58 * 94 = 54.5 mm,
+    // so 50 is the first 5 mm step below it (the old single 3D 0.48 gate
+    // pressed at 45).
+    check(press_gap(0.094, true) == 50, "a 94 mm palm presses at 50 mm");
+    // 0.58 * 86 = 49.9 mm: 50 is still at the gate, 45 crosses it.
+    check(press_gap(0.086, true) == 45, "an 86 mm palm presses at 45 mm");
 
     // The absolute gate ignores the palm, which is the behaviour being replaced.
     check(press_gap(0.094, false) == press_gap(0.086, false),
@@ -447,6 +477,72 @@ void test_ratio_gate_scales_with_palm_length() {
     // A degenerate palm falls back rather than dividing by noise.
     check(press_gap(0.0, true) == press_gap(0.0, false),
           "a missing palm falls back to the absolute gate");
+}
+
+/// Gate 1 clip 02's miss: at 52 cm the image-plane gap of a real pinch was
+/// 28.7 mm (the same as MediaPipe's 27.9 mm), but the 3D gap was 63.6 mm
+/// because thumb and index depth differed by 57 mm. The dual gate accepts it
+/// (image gate 0.48, 3D gate 0.58); the old single 3D 0.48 gate did not.
+void test_dual_gate_accepts_depth_inflated_pinch() {
+    // Clip 02's wrist-to-index-MCP palm is about 116 mm (Mercury's
+    // wrist-to-middle-MCP reading is 112.7 mm).
+    constexpr double palm_m = 0.116;
+    hand_pointer::PinchConfig config;
+    config.median_window = 1;
+    Rig rig(config);
+    for (int frame = 0; frame < 4; ++frame) {
+        rig.feed(hand_3d(81.0, 0.0, palm_m));  // open hand arms the latch
+    }
+    const auto close = rig.feed(hand_3d(28.7, 57.0, palm_m));
+    check(close.pressed,
+          "depth mismatch inflates the 3D gap, but the image gap is closed");
+    check(rig.pinch.median_gap_mm() > 63.0 &&
+              rig.pinch.median_gap_mm() < 64.5,
+          "3D gap median still reports the inflated gap");
+    check(rig.pinch.median_image_gap_mm() > 28.0 &&
+              rig.pinch.median_image_gap_mm() < 29.5,
+          "image-plane median reports the projected gap");
+}
+
+/// Clip 11's occlusion trap: a hand covers half the palm, shrinking the
+/// projected thumb-index gap below the image gate (r2 = 0.45) while the depth
+/// mismatch stays large (r3 = 0.636). The 3D gate has to block it.
+void test_dual_gate_blocks_depth_inconsistent_occlusion() {
+    constexpr double palm_m = 0.100;
+    hand_pointer::PinchConfig config;
+    config.median_window = 1;
+    Rig rig(config);
+    for (int frame = 0; frame < 4; ++frame) {
+        rig.feed(hand_3d(70.0, 0.0, palm_m));
+    }
+    check(rig.pinch.state() == hand_pointer::PinchState::kOpen,
+          "open image gap stays open");
+    int presses = 0;
+    hand_pointer::PinchEvent last;
+    for (int frame = 0; frame < 6; ++frame) {
+        last = rig.feed(hand_3d(45.0, 45.0, palm_m));
+        presses += last.pressed ? 1 : 0;
+    }
+    check(presses == 0,
+          "image gap below 0.48 but 3D gap above 0.58 must not press");
+    check(last.reason == hand_pointer::PinchReason::kBetweenThresholds,
+          "the 3D gate reports between-thresholds");
+}
+
+/// Release is the OR of the two release ratios: either gap opening is enough.
+void test_dual_gate_releases_on_either_gap() {
+    constexpr double palm_m = 0.110;
+    hand_pointer::PinchConfig config;
+    config.median_window = 1;
+    config.release_confirm_frames = 1;
+    Rig rig(config);
+    rig.feed(hand_3d(81.0, 0.0, palm_m));
+    check(rig.feed(hand_3d(28.0, 0.0, palm_m)).pressed, "closed gap presses");
+    // Image gap 70 > release2 = 63.8 mm, while 3D gap 70 < release3 = 74.8 mm.
+    const auto open = rig.feed(hand_3d(70.0, 0.0, palm_m));
+    check(open.released, "the image-plane release gate is enough on its own");
+    check(open.reason == hand_pointer::PinchReason::kReleased,
+          "release names itself");
 }
 
 }  // namespace
@@ -467,6 +563,9 @@ int main() {
     test_zero_tolerance_is_the_old_behaviour();
     test_reset_clears_everything();
     test_ratio_gate_scales_with_palm_length();
+    test_dual_gate_accepts_depth_inflated_pinch();
+    test_dual_gate_blocks_depth_inconsistent_occlusion();
+    test_dual_gate_releases_on_either_gap();
 
     if (failures != 0) {
         std::cerr << failures << " test(s) failed\n";
