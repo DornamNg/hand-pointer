@@ -133,9 +133,16 @@
 
 **结论：Gate 1 有条件通过。** 检出、手性、edge-on 收益、掌心重复性均达标；进入微调阶段要解决：
 
-> **进展（2026-12-23 晚）**：微调清单第 1 项的后处理部分已落地——`hand-pointer` 默认启用双比值捏合门
-> （像面 0.465/0.565 且 3D 0.56/0.66，按 wrist→index-MCP 掌长换算）与 `OneEuroFilterConfig::depth_min_cutoff_hz=0.15`；
-> Mercury 回放 01–04 3/3/3/3、10 2/2、09/11/12 零误触。详见 `docs/l3-gate1-tune.md` §D。
+> **进展（2026-12-23 晚 → 12-24）**：微调清单第 1、2 项的后处理部分已落地并移植到 `Monado_CV10`：
+> - `hand-pointer`：默认双比值捏合门（像面 0.465/0.565 且 3D 0.56/0.66，按 wrist→index-MCP 掌长换算）+
+>   `OneEuroFilterConfig::depth_min_cutoff_hz=0.15`；`Monado_CV10` 的 Mercury 侧新增 `hg_depth_filter.hpp`（z 轴 0.15 Hz 后置滤波）
+>   与 `hg_pinch.hpp`（Mercury 掌长 0.48/0.58、0.58/0.68 双比值门，接入 `ht_ctrl_emu.cpp`，提交 `18bb70b`），
+>   提供 `MERCURY_DEPTH_SMOOTHING` / `MERCURY_DEPTH_MIN_CUTOFF` / `MERCURY_FRAMERATE_SMOOTHING` /
+>   `MERCURY_NUM_FRAMES_BEFORE_DISPLAY` / `CEMU_LEGACY_PINCH` 旋钮。
+> - MediaPipe 生产路径（`hand-pointer` JNI 与 `Monado_CV10` 的 `libhandpointer_jni.so`）显式保持单 3D 比值门（0.48/0.58）：
+>   离线预检显示双比值门会把 MediaPipe 的 12 双手重叠误触从 4 次放大到 9 次（见 `l3-gate1-tune.md` §D.1）。
+> - 验证：Mercury 回放 01–04 3/3/3/3、10 2/2、09/11/12 零误触；`Monado_CV10` arm64 `drv_cemu` 与宿主 `t_ht_mercury` 构建通过。
+>   详见 `docs/l3-gate1-tune.md` §D。**仍待**：真机 A/B（z 滤波手感、帧率系数、`num_frames_before_display`、捏合回退对照）与模型层微调。
 1. **3D 捏合间距/尺度校准**（DetNet/KeyNet 微调或加后处理：远距离/手背/浅捏合的拇指-食指 3D 间距偏松 15–35 mm，palm_len 偏大 9–28%，且随深度膨胀）——直接影响 02/03 的捏合召回与 ratio 门限；
 2. **15 Hz 平滑系数**（`enable_framerate_based_smoothing` 现为 0.25×；02 远距离 aim 抖动 0.43° 需压到 ~0.15–0.2°）；
 3. 手性覆盖（3D 几何手性覆盖 DetNet 类别）与 `num_frames_before_display=10` 下调评估（Gate 0 遗留）。
@@ -143,7 +150,8 @@
 > **微调离线实验已完成（2026-12-23 傍晚，`docs/l3-gate1-tune.md`）**：两项都定位到指尖深度 z 噪声。
 > ① 按轴平滑 z（xy 1.0/0.05、z 0.15/0.05）→ 组 A aim 0.14–0.23°、运动偏差仅 1.18×；单靠全局降 min_cutoff 需 0.15 且运动偏差 1.85×。
 > ② 捏合规则改为「像面间距比 r2<0.48 **且** 3D 间距比 r3<0.58」（median3 + 回差 + 确认）→ 组 A 捏合 12/12、09/11/12 零误触。
-> 以上为离线结论，`Monado_CV10` 尚未改动。
+> 以上离线结论的后处理部分（z 轴滤波 + 双比值门）已于 2026-12-23/24 落地到 `hand-pointer` 与 `Monado_CV10`（`Monado_CV10` 提交 `18bb70b`）；
+> 模型层部分（指尖深度一致性、组 B 手背/侧向、掌长尺度）仍需 `mercury_train` 微调与真机 A/B。
 
 ## 7. 复现命令
 

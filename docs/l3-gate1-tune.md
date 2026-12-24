@@ -226,3 +226,15 @@
   macOS 的 `size_t != uint64_t` 类型差）通过。
 - **待办**：真机 A/B（Mercury 端到端画面/延迟、`MERCURY_FRAMERATE_SMOOTHING=1`、
   `MERCURY_NUM_FRAMES_BEFORE_DISPLAY=5`、`CEMU_LEGACY_PINCH=1`）；整包 Monado APK 重编与上机。
+
+### D.4 Monado_CV10 arm64 debug APK 重编（2026-12-24 17:13）
+
+- 命令（`~/hvrg/Monado_CV10`，需把 conda env 的 `glslangValidator` 放进 PATH，否则 CMake 在 `cmake/SPIR-V.cmake` 报
+  `glslangValidator required` 失败）：
+  `PATH="$HOME/hvrg/mercury-probe/env2/bin:$PATH" JAVA_HOME=$HOME/hvrg/jdk17/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew "-Pcv10Abi=arm64-v8a" :src:xrt:targets:openxr_android:assembleOutOfProcessDebug`
+- 产物：`src/xrt/targets/openxr_android/build/outputs/apk/outOfProcess/debug/openxr_android-outOfProcess-debug.apk`
+  （53,922,015 B，md5 `a73aafdd93e069e5de8dd8734e397954`，sha256 `3ad203add15ba5a95fc98b444fbf3c21326d228f8943b4b2aa2b41e3213e5316`）。
+- 包内 `arm64-v8a/libhandpointer_jni.so` md5 = `b17e68e8d7d52152e7adab5c03510af7`（= 新 JNI，MediaPipe 单 3D 捏合门 + z 滤波
+  `depth_min_cutoff_hz=0.15`），与 `jniLibs` 同步一致。注意：Android 端当前手追服务走 MediaPipe JNI；Mercury 路径（`hg_sync.cpp`
+  的 z 后置滤波与 `ht_ctrl_emu.cpp` 的双比值门）要等 Gate 2 把 Mercury 接进 Android 才在端上生效。
+- 未安装上机（真机 A/B 仍等快链路/USB）；APK 未签名 debug 产物。
