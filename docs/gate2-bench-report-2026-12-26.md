@@ -216,3 +216,4 @@ LD_LIBRARY_PATH=. taskset ff ./mercury_bench_ep --models models --frames bright3
 - KeyNet 的真实 stereographic 预处理替换轴对齐近似后再复测 `kpt_pre` 与关键点精度。
 - 12 段 L3 回放（端侧）做检出/捏合/手性回归。
 - 推送链路仍是 Tailscale DERP（~5–10 KB/s），真机验证需要 USB 或同网段。
+- 后续研究清单（QNN/HTP、XNNPACK 图手术与混合线程、复测规范）见 `docs/l3-gate2-ep-followup.md`。
